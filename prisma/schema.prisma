@@ -1,0 +1,1424 @@
+// =============================================================
+// Real Estate ERP — Core Foundation Schema (Phase 1)
+// Multi-tenant: every tenant-scoped table carries companyId.
+// Domain modules (CRM, Properties, Leasing, ...) are added in
+// later phases; this file holds tenancy, auth, RBAC and audit.
+// =============================================================
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// -------------------------------------------------------------
+// Auth (BetterAuth-compatible models)
+// -------------------------------------------------------------
+
+model User {
+  id            String    @id @default(cuid())
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  phone         String?
+  // Platform-level operator flag (Super Admin). Never exposed to tenant UIs.
+  isSuperAdmin  Boolean   @default(false)
+  // Last company the user was working in; drives session context.
+  activeCompanyId String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  sessions      Session[]
+  accounts      Account[]
+  memberships   Membership[]
+  invitationsSent Invitation[] @relation("InvitedBy")
+  auditLogs     AuditLog[]
+  activityLogs  ActivityLog[]
+  notifications Notification[]
+  assignedContacts Contact[]  @relation("ContactAssignee")
+  createdContacts  Contact[]  @relation("ContactCreator")
+  assignedLeads    Lead[]     @relation("LeadAssignee")
+  createdLeads     Lead[]     @relation("LeadCreator")
+  crmActivities    Activity[]
+  managedBuildings Building[] @relation("BuildingAgent")
+  managedUnits     Unit[]     @relation("UnitAgent")
+  createdLeases    Lease[]    @relation("LeaseCreator")
+  agentSales       Sale[]     @relation("SaleAgent")
+  createdSales     Sale[]     @relation("SaleCreator")
+  requestedTickets MaintenanceTicket[] @relation("TicketRequester")
+  approvedTickets  MaintenanceTicket[] @relation("TicketApprover")
+  assignedTickets  MaintenanceTicket[] @relation("TicketAssignee")
+  ticketUpdates    TicketUpdate[]
+  approvedExpenses Expense[]  @relation("ExpenseApprover")
+  createdExpenses  Expense[]  @relation("ExpenseCreator")
+  createdInvoices  Invoice[]  @relation("InvoiceCreator")
+  employeeProfiles Employee[]
+  approvedLeaves   LeaveRequest[] @relation("LeaveApprover")
+  uploadedDocuments Document[]    @relation("DocumentUploader")
+  assignedEvents   CalendarEvent[] @relation("EventAssignee")
+  createdEvents    CalendarEvent[] @relation("EventCreator")
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// -------------------------------------------------------------
+// Tenancy
+// -------------------------------------------------------------
+
+enum CompanyStatus {
+  ACTIVE
+  SUSPENDED
+  ARCHIVED
+}
+
+model Company {
+  id        String        @id @default(cuid())
+  name      String
+  slug      String        @unique
+  logo      String?
+  email     String?
+  phone     String?
+  website   String?
+  address   String?
+  city      String?
+  country   String        @default("AE")
+  currency  String        @default("AED")
+  timezone  String        @default("Asia/Dubai")
+  locale    String        @default("en")
+  status    CompanyStatus @default(ACTIVE)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  subscription Subscription?
+  branches     Branch[]
+  roles        Role[]
+  memberships  Membership[]
+  invitations  Invitation[]
+  auditLogs    AuditLog[]
+  activityLogs ActivityLog[]
+  featureFlags CompanyFeatureFlag[]
+  notifications Notification[]
+  contacts      Contact[]
+  leads         Lead[]
+  crmActivities Activity[]
+  portfolios    Portfolio[]
+  buildings     Building[]
+  floors        Floor[]
+  units         Unit[]
+  leases        Lease[]
+  rentPayments  RentPayment[]
+  sales         Sale[]
+  salePayments  SalePayment[]
+  vendors       Vendor[]
+  maintenanceTickets MaintenanceTicket[]
+  ticketUpdates TicketUpdate[]
+  expenses      Expense[]
+  invoices      Invoice[]
+  departments   Department[]
+  employees     Employee[]
+  leaveRequests LeaveRequest[]
+  attendanceRecords AttendanceRecord[]
+  documents     Document[]
+  calendarEvents CalendarEvent[]
+  automationRules AutomationRule[]
+  automationRuns  AutomationRun[]
+
+  @@map("company")
+}
+
+enum BranchStatus {
+  ACTIVE
+  INACTIVE
+}
+
+model Branch {
+  id             String       @id @default(cuid())
+  companyId      String
+  company        Company      @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name           String
+  code           String
+  email          String?
+  phone          String?
+  address        String?
+  city           String?
+  isHeadquarters Boolean      @default(false)
+  status         BranchStatus @default(ACTIVE)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  memberships Membership[]
+  invitations Invitation[]
+  contacts    Contact[]
+  leads       Lead[]
+  buildings   Building[]
+  leases      Lease[]
+  sales       Sale[]
+  maintenanceTickets MaintenanceTicket[]
+  expenses    Expense[]
+  invoices    Invoice[]
+  employees   Employee[]
+
+  @@unique([companyId, code])
+  @@index([companyId])
+  @@map("branch")
+}
+
+// -------------------------------------------------------------
+// Subscription-ready billing scaffold
+// -------------------------------------------------------------
+
+enum PlanTier {
+  TRIAL
+  STARTER
+  PROFESSIONAL
+  ENTERPRISE
+}
+
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  CANCELED
+}
+
+model Subscription {
+  id                     String             @id @default(cuid())
+  companyId              String             @unique
+  company                Company            @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  plan                   PlanTier           @default(TRIAL)
+  status                 SubscriptionStatus @default(TRIALING)
+  seats                  Int                @default(5)
+  currentPeriodStart     DateTime           @default(now())
+  currentPeriodEnd       DateTime?
+  trialEndsAt            DateTime?
+  cancelAtPeriodEnd      Boolean            @default(false)
+  // External billing provider references (Stripe-ready)
+  externalCustomerId     String?
+  externalSubscriptionId String?
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
+
+  @@map("subscription")
+}
+
+// -------------------------------------------------------------
+// RBAC — roles are per-company and fully customizable.
+// The permission catalog lives in code (src/lib/permissions);
+// Role.permissions stores granted "resource:action" keys.
+// -------------------------------------------------------------
+
+model Role {
+  id          String   @id @default(cuid())
+  companyId   String
+  company     Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  // System roles are seeded on company creation and cannot be deleted.
+  isSystem    Boolean  @default(false)
+  permissions String[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  memberships Membership[]
+  invitations Invitation[]
+
+  @@unique([companyId, name])
+  @@index([companyId])
+  @@map("role")
+}
+
+enum MembershipStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+model Membership {
+  id        String           @id @default(cuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  companyId String
+  company   Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  branchId  String?
+  branch    Branch?          @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  roleId    String
+  role      Role             @relation(fields: [roleId], references: [id])
+  status    MembershipStatus @default(ACTIVE)
+  jobTitle  String?
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  @@unique([userId, companyId])
+  @@index([companyId])
+  @@index([userId])
+  @@map("membership")
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  EXPIRED
+  REVOKED
+}
+
+model Invitation {
+  id          String           @id @default(cuid())
+  companyId   String
+  company     Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  branchId    String?
+  branch      Branch?          @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  roleId      String
+  role        Role             @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  email       String
+  token       String           @unique
+  status      InvitationStatus @default(PENDING)
+  expiresAt   DateTime
+  invitedById String
+  invitedBy   User             @relation("InvitedBy", fields: [invitedById], references: [id])
+  createdAt   DateTime         @default(now())
+
+  @@unique([companyId, email])
+  @@index([companyId])
+  @@map("invitation")
+}
+
+// -------------------------------------------------------------
+// Audit & activity
+// -------------------------------------------------------------
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  companyId  String?
+  company    Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  actorId    String?
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action     String // e.g. "property.create", "role.update"
+  entityType String
+  entityId   String?
+  before     Json?
+  after      Json?
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  @@index([companyId, createdAt])
+  @@index([companyId, entityType, entityId])
+  @@map("audit_log")
+}
+
+model ActivityLog {
+  id          String   @id @default(cuid())
+  companyId   String
+  company     Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  type        String // e.g. "lead.status_changed", "user.signed_in"
+  description String
+  metadata    Json?
+  createdAt   DateTime @default(now())
+
+  @@index([companyId, createdAt])
+  @@map("activity_log")
+}
+
+// -------------------------------------------------------------
+// Feature flags
+// -------------------------------------------------------------
+
+model FeatureFlag {
+  key              String  @id // e.g. "ai_assistant", "automation_engine"
+  description      String
+  enabledByDefault Boolean @default(false)
+
+  companies CompanyFeatureFlag[]
+
+  @@map("feature_flag")
+}
+
+model CompanyFeatureFlag {
+  companyId String
+  company   Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  flagKey   String
+  flag      FeatureFlag @relation(fields: [flagKey], references: [key], onDelete: Cascade)
+  enabled   Boolean
+
+  @@id([companyId, flagKey])
+  @@map("company_feature_flag")
+}
+
+// -------------------------------------------------------------
+// CRM — contacts, leads pipeline, unified activity timeline
+// -------------------------------------------------------------
+
+enum ContactType {
+  BUYER
+  SELLER
+  INVESTOR
+  LANDLORD
+  TENANT
+  CORPORATE
+}
+
+enum ContactStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+model Contact {
+  id           String        @id @default(cuid())
+  companyId    String
+  company      Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  branchId     String?
+  branch       Branch?       @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  types        ContactType[]
+  firstName    String
+  lastName     String
+  email        String?
+  phone        String?
+  whatsapp     String?
+  organization String? // employer / corporate entity name
+  jobTitle     String?
+  nationality  String?
+  address      String?
+  city         String?
+  source       String? // e.g. "Website", "Bayut", "Referral"
+  tags         String[]
+  status       ContactStatus @default(ACTIVE)
+  assignedToId String?
+  assignedTo   User?         @relation("ContactAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  createdById  String?
+  createdBy    User?         @relation("ContactCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  leads          Lead[]
+  activities     Activity[]
+  ownedBuildings Building[] @relation("BuildingOwner")
+  ownedUnits     Unit[]     @relation("UnitOwner")
+  leases         Lease[]    @relation("LeaseTenant")
+  purchases      Sale[]     @relation("SaleBuyer")
+  maintenanceTickets MaintenanceTicket[] @relation("TicketTenant")
+  invoices       Invoice[]  @relation("InvoiceContact")
+  calendarEvents CalendarEvent[]
+
+  @@index([companyId, status])
+  @@index([companyId, lastName, firstName])
+  @@index([companyId, email])
+  @@map("contact")
+}
+
+enum LeadStage {
+  NEW
+  CONTACTED
+  QUALIFIED
+  VIEWING
+  NEGOTIATION
+  WON
+  LOST
+}
+
+enum LeadPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum LeadInterest {
+  BUY
+  RENT
+  SELL
+  INVEST
+}
+
+model Lead {
+  id                String       @id @default(cuid())
+  companyId         String
+  company           Company      @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  branchId          String?
+  branch            Branch?      @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  contactId         String
+  contact           Contact      @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  title             String
+  stage             LeadStage    @default(NEW)
+  priority          LeadPriority @default(MEDIUM)
+  interest          LeadInterest
+  budgetMin         Decimal?     @db.Decimal(14, 2)
+  budgetMax         Decimal?     @db.Decimal(14, 2)
+  source            String?
+  score             Int          @default(0) // 0–100
+  expectedCloseDate DateTime?
+  lostReason        String?
+  stageChangedAt    DateTime     @default(now())
+  assignedToId      String?
+  assignedTo        User?        @relation("LeadAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  createdById       String?
+  createdBy         User?        @relation("LeadCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  activities Activity[]
+  sales      Sale[]
+
+  @@index([companyId, stage])
+  @@index([companyId, assignedToId])
+  @@map("lead")
+}
+
+enum ActivityType {
+  NOTE
+  CALL
+  EMAIL
+  WHATSAPP
+  MEETING
+  TASK
+  STAGE_CHANGE
+  SYSTEM
+}
+
+/// Unified timeline entry attached to a contact and/or a lead.
+/// TASK entries carry dueAt (follow-up) and completedAt.
+model Activity {
+  id          String       @id @default(cuid())
+  companyId   String
+  company     Company      @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  contactId   String?
+  contact     Contact?     @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  leadId      String?
+  lead        Lead?        @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  userId      String?
+  user        User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  type        ActivityType
+  content     String
+  dueAt       DateTime?
+  completedAt DateTime?
+  createdAt   DateTime     @default(now())
+
+  @@index([companyId, contactId, createdAt])
+  @@index([companyId, leadId, createdAt])
+  @@index([companyId, dueAt])
+  @@map("activity")
+}
+
+// -------------------------------------------------------------
+// Properties — Portfolio → Building → Floor → Unit
+// Media/documents attach via the Documents module; occupancy and
+// lease history land with the Leasing module.
+// -------------------------------------------------------------
+
+model Portfolio {
+  id          String   @id @default(cuid())
+  companyId   String
+  company     Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  buildings Building[]
+
+  @@unique([companyId, name])
+  @@index([companyId])
+  @@map("portfolio")
+}
+
+model Building {
+  id          String     @id @default(cuid())
+  companyId   String
+  company     Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  portfolioId String?
+  portfolio   Portfolio? @relation(fields: [portfolioId], references: [id], onDelete: SetNull)
+  branchId    String?
+  branch      Branch?    @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  name        String
+  code        String? // internal short code, e.g. "MAR-T1"
+  address     String?
+  city        String?
+  country     String?
+  latitude    Decimal?   @db.Decimal(9, 6)
+  longitude   Decimal?   @db.Decimal(9, 6)
+  yearBuilt   Int?
+  amenities   String[]
+  description String?
+  // Default owner (landlord contact) and managing agent for the building;
+  // individual units can override both.
+  ownerId     String?
+  owner       Contact?   @relation("BuildingOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  agentId     String?
+  agent       User?      @relation("BuildingAgent", fields: [agentId], references: [id], onDelete: SetNull)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  floors Floor[]
+  units  Unit[]
+  maintenanceTickets MaintenanceTicket[]
+  expenses Expense[]
+
+  @@index([companyId, name])
+  @@index([companyId, portfolioId])
+  @@map("building")
+}
+
+model Floor {
+  id         String   @id @default(cuid())
+  companyId  String
+  company    Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  buildingId String
+  building   Building @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+  number     Int // 0 = ground; negatives allowed for basements
+  name       String? // e.g. "Ground", "Mezzanine", "P1"
+  createdAt  DateTime @default(now())
+
+  units Unit[]
+
+  @@unique([buildingId, number])
+  @@index([companyId])
+  @@map("floor")
+}
+
+enum UnitType {
+  APARTMENT
+  STUDIO
+  VILLA
+  TOWNHOUSE
+  OFFICE
+  RETAIL
+  WAREHOUSE
+  LAND
+  PARKING
+  OTHER
+}
+
+enum FurnishingLevel {
+  UNFURNISHED
+  SEMI_FURNISHED
+  FURNISHED
+}
+
+enum UnitStatus {
+  AVAILABLE
+  RESERVED
+  OCCUPIED
+  MAINTENANCE
+  OFFLINE
+}
+
+enum ListingType {
+  RENT
+  SALE
+  RENT_OR_SALE
+  NOT_LISTED
+}
+
+model Unit {
+  id         String          @id @default(cuid())
+  companyId  String
+  company    Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  buildingId String
+  building   Building        @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+  floorId    String?
+  floor      Floor?          @relation(fields: [floorId], references: [id], onDelete: SetNull)
+  unitNumber String // e.g. "1204", "Villa 7"
+  type       UnitType        @default(APARTMENT)
+  bedrooms   Int             @default(0)
+  bathrooms  Int             @default(0)
+  sizeSqm    Decimal?        @db.Decimal(10, 2)
+  furnishing FurnishingLevel @default(UNFURNISHED)
+  status     UnitStatus      @default(AVAILABLE)
+  listingType ListingType    @default(NOT_LISTED)
+  rentPrice  Decimal?        @db.Decimal(14, 2) // per year
+  salePrice  Decimal?        @db.Decimal(14, 2)
+  amenities  String[]
+  description String?
+  // Overrides of the building's defaults.
+  ownerId    String?
+  owner      Contact?        @relation("UnitOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  agentId    String?
+  agent      User?           @relation("UnitAgent", fields: [agentId], references: [id], onDelete: SetNull)
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+
+  leases Lease[]
+  sales  Sale[]
+  maintenanceTickets MaintenanceTicket[]
+
+  @@unique([buildingId, unitNumber])
+  @@index([companyId, status])
+  @@index([companyId, buildingId])
+  @@map("unit")
+}
+
+// -------------------------------------------------------------
+// Leasing — agreements, renewals, rent schedule, deposits, cheques.
+// Digital signatures & automated expiry reminders come with the
+// Documents / Notifications modules.
+// -------------------------------------------------------------
+
+enum LeaseStatus {
+  DRAFT
+  ACTIVE
+  TERMINATED
+  RENEWED
+}
+
+enum PaymentFrequency {
+  MONTHLY
+  QUARTERLY
+  SEMI_ANNUAL
+  ANNUAL
+}
+
+enum PaymentMethod {
+  CHEQUE
+  BANK_TRANSFER
+  CASH
+  CARD
+  OTHER
+}
+
+enum RentPaymentStatus {
+  PENDING
+  PAID
+  BOUNCED
+  CANCELLED
+}
+
+model Lease {
+  id               String           @id @default(cuid())
+  companyId        String
+  company          Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  branchId         String?
+  branch           Branch?          @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  leaseNumber      String // e.g. "L-2026-0001"
+  unitId           String
+  unit             Unit             @relation(fields: [unitId], references: [id])
+  tenantId         String
+  tenant           Contact          @relation("LeaseTenant", fields: [tenantId], references: [id])
+  status           LeaseStatus      @default(DRAFT)
+  startDate        DateTime
+  endDate          DateTime
+  // Rent for the full term; the schedule splits it into installments.
+  rentAmount       Decimal          @db.Decimal(14, 2)
+  paymentFrequency PaymentFrequency @default(QUARTERLY)
+  securityDeposit  Decimal?         @db.Decimal(14, 2)
+  commissionAmount Decimal?         @db.Decimal(14, 2)
+  noticePeriodDays Int              @default(90)
+  notes            String?
+  // Renewal chain: the new lease points back at the one it replaces.
+  renewedFromId    String?          @unique
+  renewedFrom      Lease?           @relation("LeaseRenewal", fields: [renewedFromId], references: [id], onDelete: SetNull)
+  renewedTo        Lease?           @relation("LeaseRenewal")
+  terminatedAt     DateTime?
+  terminationReason String?
+  createdById      String?
+  createdBy        User?            @relation("LeaseCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  payments RentPayment[]
+
+  @@unique([companyId, leaseNumber])
+  @@index([companyId, status])
+  @@index([companyId, endDate])
+  @@index([companyId, unitId])
+  @@map("lease")
+}
+
+model RentPayment {
+  id           String            @id @default(cuid())
+  companyId    String
+  company      Company           @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  leaseId      String
+  lease        Lease             @relation(fields: [leaseId], references: [id], onDelete: Cascade)
+  sequence     Int // 1-based installment number
+  dueDate      DateTime
+  amount       Decimal           @db.Decimal(14, 2)
+  method       PaymentMethod     @default(CHEQUE)
+  chequeNumber String?
+  bankName     String?
+  status       RentPaymentStatus @default(PENDING)
+  paidAt       DateTime?
+  reference    String? // receipt / transfer reference
+  notes        String?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  @@unique([leaseId, sequence])
+  @@index([companyId, status, dueDate])
+  @@map("rent_payment")
+}
+
+// -------------------------------------------------------------
+// Sales — offers, negotiations, contracts, payment plans, commission.
+// Contract PDF generation lands with the Documents/Reports phase.
+// -------------------------------------------------------------
+
+enum SaleStatus {
+  OFFER
+  NEGOTIATION
+  AGREED
+  COMPLETED
+  CANCELLED
+}
+
+model Sale {
+  id                 String     @id @default(cuid())
+  companyId          String
+  company            Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  branchId           String?
+  branch             Branch?    @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  saleNumber         String // e.g. "S-2026-0001"
+  unitId             String
+  unit               Unit       @relation(fields: [unitId], references: [id])
+  buyerId            String
+  buyer              Contact    @relation("SaleBuyer", fields: [buyerId], references: [id])
+  leadId             String?
+  lead               Lead?      @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  agentId            String?
+  agent              User?      @relation("SaleAgent", fields: [agentId], references: [id], onDelete: SetNull)
+  status             SaleStatus @default(OFFER)
+  offerPrice         Decimal    @db.Decimal(14, 2)
+  agreedPrice        Decimal?   @db.Decimal(14, 2)
+  // Commission: percentage of agreed price and/or resolved amount.
+  commissionRate     Decimal?   @db.Decimal(5, 2)
+  commissionAmount   Decimal?   @db.Decimal(14, 2)
+  agreementDate      DateTime?
+  completionDate     DateTime?
+  cancelledAt        DateTime?
+  cancellationReason String?
+  notes              String?
+  createdById        String?
+  createdBy          User?      @relation("SaleCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+
+  payments SalePayment[]
+
+  @@unique([companyId, saleNumber])
+  @@index([companyId, status])
+  @@index([companyId, unitId])
+  @@index([companyId, agentId])
+  @@map("sale")
+}
+
+model SalePayment {
+  id           String            @id @default(cuid())
+  companyId    String
+  company      Company           @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  saleId       String
+  sale         Sale              @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  sequence     Int
+  label        String? // "Booking deposit", "Down payment", "Final payment"
+  dueDate      DateTime
+  amount       Decimal           @db.Decimal(14, 2)
+  method       PaymentMethod     @default(BANK_TRANSFER)
+  chequeNumber String?
+  bankName     String?
+  status       RentPaymentStatus @default(PENDING)
+  paidAt       DateTime?
+  reference    String?
+  notes        String?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  @@unique([saleId, sequence])
+  @@index([companyId, status, dueDate])
+  @@map("sale_payment")
+}
+
+// -------------------------------------------------------------
+// Maintenance & Vendors — request → approval → assignment →
+// completion → invoice. Photo/video evidence lands with the
+// Documents module; owner notifications with the Owner portal.
+// -------------------------------------------------------------
+
+enum ServiceCategory {
+  GENERAL
+  ELECTRICAL
+  PLUMBING
+  HVAC
+  CLEANING
+  SECURITY
+  LANDSCAPING
+  PAINTING
+  PEST_CONTROL
+  CONTRACTOR
+  OTHER
+}
+
+enum VendorStatus {
+  ACTIVE
+  INACTIVE
+}
+
+model Vendor {
+  id            String          @id @default(cuid())
+  companyId     String
+  company       Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name          String
+  category      ServiceCategory @default(GENERAL)
+  contactPerson String?
+  email         String?
+  phone         String?
+  address       String?
+  taxNumber     String?
+  status        VendorStatus    @default(ACTIVE)
+  notes         String?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  tickets  MaintenanceTicket[]
+  expenses Expense[]
+
+  @@unique([companyId, name])
+  @@index([companyId, status])
+  @@map("vendor")
+}
+
+enum TicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum TicketStatus {
+  REQUESTED
+  APPROVED
+  ASSIGNED
+  IN_PROGRESS
+  COMPLETED
+  INVOICED
+  CLOSED
+  REJECTED
+  CANCELLED
+}
+
+model MaintenanceTicket {
+  id              String          @id @default(cuid())
+  companyId       String
+  company         Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  branchId        String?
+  branch          Branch?         @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  ticketNumber    String // e.g. "M-2026-0001"
+  title           String
+  description     String?
+  category        ServiceCategory @default(GENERAL)
+  priority        TicketPriority  @default(MEDIUM)
+  status          TicketStatus    @default(REQUESTED)
+  buildingId      String?
+  building        Building?       @relation(fields: [buildingId], references: [id], onDelete: SetNull)
+  unitId          String?
+  unit            Unit?           @relation(fields: [unitId], references: [id], onDelete: SetNull)
+  // Requesting tenant (contact) — staff-logged requests may leave it empty.
+  tenantContactId String?
+  tenantContact   Contact?        @relation("TicketTenant", fields: [tenantContactId], references: [id], onDelete: SetNull)
+  requestedById   String?
+  requestedBy     User?           @relation("TicketRequester", fields: [requestedById], references: [id], onDelete: SetNull)
+  approvedById    String?
+  approvedBy      User?           @relation("TicketApprover", fields: [approvedById], references: [id], onDelete: SetNull)
+  approvedAt      DateTime?
+  // Assignment: internal technician and/or external vendor.
+  assigneeId      String?
+  assignee        User?           @relation("TicketAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  vendorId        String?
+  vendor          Vendor?         @relation(fields: [vendorId], references: [id], onDelete: SetNull)
+  scheduledAt     DateTime?
+  startedAt       DateTime?
+  completedAt     DateTime?
+  completionNotes String?
+  closedReason    String? // rejection / cancellation reason
+  // Lightweight invoicing — formal invoices land with Accounting.
+  invoiceNumber   String?
+  invoiceAmount   Decimal?        @db.Decimal(14, 2)
+  invoicedAt      DateTime?
+  // 1–5 vendor rating captured at close.
+  vendorRating    Int?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  updates TicketUpdate[]
+
+  @@unique([companyId, ticketNumber])
+  @@index([companyId, status])
+  @@index([companyId, priority, status])
+  @@index([companyId, buildingId])
+  @@map("maintenance_ticket")
+}
+
+/// Status trail + technician/staff notes on a ticket.
+model TicketUpdate {
+  id        String            @id @default(cuid())
+  companyId String
+  company   Company           @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  ticketId  String
+  ticket    MaintenanceTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+  isSystem  Boolean           @default(false)
+  content   String
+  createdAt DateTime          @default(now())
+
+  @@index([companyId, ticketId, createdAt])
+  @@map("ticket_update")
+}
+
+// -------------------------------------------------------------
+// Accounting — expenses (with approval) and customer invoices.
+// The income ledger and P&L are DERIVED (cash basis): paid rent
+// installments + paid sale payments + paid invoices vs. paid
+// expenses + maintenance invoice costs. Receipt/invoice PDFs land
+// with the Documents/Reports phase.
+// -------------------------------------------------------------
+
+enum ExpenseCategory {
+  UTILITIES
+  SALARIES
+  MARKETING
+  MAINTENANCE
+  VENDOR_PAYMENT
+  COMMISSION
+  RENT
+  OFFICE
+  INSURANCE
+  GOVERNMENT_FEES
+  OTHER
+}
+
+enum ExpenseStatus {
+  PENDING
+  APPROVED
+  PAID
+  REJECTED
+}
+
+model Expense {
+  id           String          @id @default(cuid())
+  companyId    String
+  company      Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  branchId     String?
+  branch       Branch?         @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  category     ExpenseCategory @default(OTHER)
+  description  String
+  amount       Decimal         @db.Decimal(14, 2)
+  expenseDate  DateTime
+  vendorId     String?
+  vendor       Vendor?         @relation(fields: [vendorId], references: [id], onDelete: SetNull)
+  buildingId   String?
+  building     Building?       @relation(fields: [buildingId], references: [id], onDelete: SetNull)
+  method       PaymentMethod?
+  reference    String?
+  status       ExpenseStatus   @default(PENDING)
+  approvedById String?
+  approvedBy   User?           @relation("ExpenseApprover", fields: [approvedById], references: [id], onDelete: SetNull)
+  paidAt       DateTime?
+  notes        String?
+  createdById  String?
+  createdBy    User?           @relation("ExpenseCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  @@index([companyId, status])
+  @@index([companyId, expenseDate])
+  @@map("expense")
+}
+
+enum InvoiceStatus {
+  DRAFT
+  SENT
+  PAID
+  CANCELLED
+}
+
+model Invoice {
+  id               String        @id @default(cuid())
+  companyId        String
+  company          Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  branchId         String?
+  branch           Branch?       @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  invoiceNumber    String // e.g. "INV-2026-0001"
+  contactId        String // bill to
+  contact          Contact       @relation("InvoiceContact", fields: [contactId], references: [id])
+  title            String?
+  /// [{ description: string, quantity: number, unitPrice: number }]
+  lineItems        Json
+  subtotal         Decimal       @db.Decimal(14, 2)
+  taxRate          Decimal?      @db.Decimal(5, 2)
+  taxAmount        Decimal?      @db.Decimal(14, 2)
+  total            Decimal       @db.Decimal(14, 2)
+  issueDate        DateTime
+  dueDate          DateTime
+  status           InvoiceStatus @default(DRAFT)
+  sentAt           DateTime?
+  paidAt           DateTime?
+  paymentMethod    PaymentMethod?
+  paymentReference String?
+  notes            String?
+  createdById      String?
+  createdBy        User?         @relation("InvoiceCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  @@unique([companyId, invoiceNumber])
+  @@index([companyId, status])
+  @@index([companyId, dueDate])
+  @@map("invoice")
+}
+
+// -------------------------------------------------------------
+// HR — employees, departments, leave, attendance, payroll prep.
+// Employee document storage joins with the Documents module.
+// -------------------------------------------------------------
+
+model Department {
+  id          String   @id @default(cuid())
+  companyId   String
+  company     Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  createdAt   DateTime @default(now())
+
+  employees Employee[]
+
+  @@unique([companyId, name])
+  @@map("department")
+}
+
+enum EmploymentType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  INTERN
+}
+
+enum EmployeeStatus {
+  ACTIVE
+  ON_LEAVE
+  TERMINATED
+}
+
+model Employee {
+  id               String         @id @default(cuid())
+  companyId        String
+  company          Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  branchId         String?
+  branch           Branch?        @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  employeeNumber   String // e.g. "EMP-0001"
+  // Optional link to a platform login (agents, managers…).
+  userId           String?
+  user             User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  firstName        String
+  lastName         String
+  email            String?
+  phone            String?
+  jobTitle         String?
+  departmentId     String?
+  department       Department?    @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  employmentType   EmploymentType @default(FULL_TIME)
+  status           EmployeeStatus @default(ACTIVE)
+  joinDate         DateTime
+  endDate          DateTime?
+  // Monthly figures used by payroll preparation.
+  baseSalary       Decimal?       @db.Decimal(14, 2)
+  allowances       Decimal?       @db.Decimal(14, 2)
+  nationality      String?
+  emergencyContact String?
+  notes            String?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  leaveRequests LeaveRequest[]
+  attendance    AttendanceRecord[]
+
+  @@unique([companyId, employeeNumber])
+  @@index([companyId, status])
+  @@map("employee")
+}
+
+enum LeaveType {
+  ANNUAL
+  SICK
+  UNPAID
+  MATERNITY
+  PATERNITY
+  OTHER
+}
+
+enum LeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+model LeaveRequest {
+  id           String      @id @default(cuid())
+  companyId    String
+  company      Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employeeId   String
+  employee     Employee    @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  type         LeaveType
+  startDate    DateTime
+  endDate      DateTime
+  days         Int // inclusive calendar days
+  reason       String?
+  status       LeaveStatus @default(PENDING)
+  approvedById String?
+  approvedBy   User?       @relation("LeaveApprover", fields: [approvedById], references: [id], onDelete: SetNull)
+  decidedAt    DateTime?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  @@index([companyId, status])
+  @@index([companyId, employeeId, startDate])
+  @@map("leave_request")
+}
+
+enum AttendanceStatus {
+  PRESENT
+  REMOTE
+  HALF_DAY
+  ON_LEAVE
+  ABSENT
+  HOLIDAY
+}
+
+model AttendanceRecord {
+  id         String           @id @default(cuid())
+  companyId  String
+  company    Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employeeId String
+  employee   Employee         @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  date       DateTime // normalized to midnight UTC of the day
+  status     AttendanceStatus @default(PRESENT)
+  checkIn    String? // "09:05"
+  checkOut   String? // "18:10"
+  notes      String?
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+
+  @@unique([employeeId, date])
+  @@index([companyId, date])
+  @@map("attendance_record")
+}
+
+// -------------------------------------------------------------
+// Documents — central file library (UploadThing storage).
+// Polymorphic link (no FK) so files outlive linked records;
+// `extractedText` is the OCR hook for later processing.
+// -------------------------------------------------------------
+
+enum DocumentCategory {
+  CONTRACT
+  EMIRATES_ID
+  PASSPORT
+  TITLE_DEED
+  CHEQUE
+  LICENSE
+  INVOICE
+  PHOTO
+  OTHER
+}
+
+enum DocumentLinkType {
+  NONE
+  CONTACT
+  BUILDING
+  UNIT
+  LEASE
+  SALE
+  TICKET
+  EMPLOYEE
+}
+
+model Document {
+  id            String           @id @default(cuid())
+  companyId     String
+  company       Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name          String
+  category      DocumentCategory @default(OTHER)
+  fileKey       String // UploadThing key (used for deletion)
+  fileUrl       String
+  fileType      String? // mime type
+  fileSize      Int? // bytes
+  expiryDate    DateTime?
+  linkedType    DocumentLinkType @default(NONE)
+  linkedId      String?
+  linkedLabel   String? // denormalized display label captured at link time
+  notes         String?
+  extractedText String? // OCR output slot (processing lands later)
+  uploadedById  String?
+  uploadedBy    User?            @relation("DocumentUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@index([companyId, category])
+  @@index([companyId, expiryDate])
+  @@index([companyId, linkedType, linkedId])
+  @@map("document")
+}
+
+// -------------------------------------------------------------
+// Calendar — manually scheduled events (viewings, meetings).
+// Lease expiries, rent/sale payment due dates, maintenance
+// schedules, and follow-up tasks are DERIVED into the calendar
+// at read time from their own tables.
+// -------------------------------------------------------------
+
+enum CalendarEventType {
+  VIEWING
+  MEETING
+  CALL
+  TASK
+  OTHER
+}
+
+model CalendarEvent {
+  id           String            @id @default(cuid())
+  companyId    String
+  company      Company           @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  title        String
+  type         CalendarEventType @default(MEETING)
+  startsAt     DateTime
+  endsAt       DateTime?
+  allDay       Boolean           @default(false)
+  location     String?
+  notes        String?
+  contactId    String?
+  contact      Contact?          @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  assignedToId String?
+  assignedTo   User?             @relation("EventAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  createdById  String?
+  createdBy    User?             @relation("EventCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  @@index([companyId, startsAt])
+  @@map("calendar_event")
+}
+
+// -------------------------------------------------------------
+// Automation — configurable workflow rules (one per trigger per
+// company) plus an execution log. Event triggers hook into server
+// actions; LEASE_EXPIRING runs via the scheduled sweep.
+// -------------------------------------------------------------
+
+enum AutomationTrigger {
+  LEAD_CREATED
+  RENT_RECEIVED
+  MAINTENANCE_COMPLETED
+  LEASE_EXPIRING
+}
+
+model AutomationRule {
+  id        String            @id @default(cuid())
+  companyId String
+  company   Company           @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  trigger   AutomationTrigger
+  isEnabled Boolean           @default(false)
+  /// Per-trigger settings, e.g. { daysBefore: 60, createRenewal: true, autoClose: false }
+  config    Json?
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  runs AutomationRun[]
+
+  @@unique([companyId, trigger])
+  @@map("automation_rule")
+}
+
+enum AutomationRunStatus {
+  SUCCESS
+  SKIPPED
+  FAILED
+}
+
+model AutomationRun {
+  id         String              @id @default(cuid())
+  companyId  String
+  company    Company             @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  ruleId     String?
+  rule       AutomationRule?     @relation(fields: [ruleId], references: [id], onDelete: SetNull)
+  trigger    AutomationTrigger
+  status     AutomationRunStatus
+  summary    String
+  entityType String?
+  entityId   String?
+  createdAt  DateTime            @default(now())
+
+  @@index([companyId, createdAt])
+  @@index([companyId, trigger, entityId])
+  @@map("automation_run")
+}
+
+// -------------------------------------------------------------
+// Notifications (in-app; email/WhatsApp/push fan-out in Phase 2+)
+// -------------------------------------------------------------
+
+model Notification {
+  id        String    @id @default(cuid())
+  companyId String?
+  company   Company?  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String // e.g. "lease.expiring", "maintenance.assigned"
+  title     String
+  body      String?
+  data      Json?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, readAt])
+  @@index([companyId, createdAt])
+  @@map("notification")
+}

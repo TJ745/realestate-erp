@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(npm run build)",
+      "PowerShell(npx tsc --noEmit 2>&1 | Select-Object -First 5; Select-String -Path \"src\\\\app\\\\api\\\\reports\\\\[report]\\\\route.ts\" -Pattern \"NextResponse\\\\\\(\" | ForEach-Object { $_.Line })",
+      "PowerShell(node \"C:\\\\Users\\\\talha\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\bundled-skills\\\\2.1.201\\\\07916f396bc512025b231ef332a2dd0e\\\\dataviz\\\\scripts\\\\validate_palette.js\" \"#9ec5f4,#6da7ec,#3987e5,#256abf,#184f95\" --ordinal --mode dark --surface \"#171717\")",
+      "PowerShell(Remove-Item server.js -Confirm:$false)",
+      "PowerShell($env:PORT = \"3100\"; node server.mjs --prod)"
+    ]
+  }
+}
