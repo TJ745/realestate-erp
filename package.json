@@ -7,7 +7,8 @@
     "dev:no-realtime": "next dev",
     "build": "next build",
     "start": "node server.mjs --prod",
-    "lint": "eslint"
+    "lint": "eslint",
+    "postinstall": "prisma generate"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.4.0",
