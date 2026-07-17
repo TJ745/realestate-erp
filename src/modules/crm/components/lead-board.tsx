@@ -150,7 +150,7 @@ export function LeadBoard({
               key={stage}
               className={cn(
                 "flex w-72 shrink-0 flex-col rounded-lg border bg-card/50",
-                dragOver === stage && "border-primary/60 bg-accent/40",
+                dragOver === stage && "border-cyan-400/60 bg-cyan-500/5",
               )}
               onDragOver={(e) => {
                 if (!canUpdate) return;

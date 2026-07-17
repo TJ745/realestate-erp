@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowLeft, Pencil } from "lucide-react";
+import { ArrowLeft, Building2, Pencil } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -16,6 +16,7 @@ import { prisma } from "@/lib/db";
 import { BuildingDialog } from "@/modules/properties/components/building-dialog";
 import { DeleteBuildingButton } from "@/modules/properties/components/delete-building-button";
 import { FloorsCard } from "@/modules/properties/components/floors-card";
+import { InquiriesCard } from "@/modules/properties/components/inquiries-card";
 import { UnitsTable } from "@/modules/properties/components/units-table";
 import type {
   BuildingDetailDto,
@@ -132,7 +133,43 @@ export default async function BuildingDetailPage({
     ownerName: u.owner ? `${u.owner.firstName} ${u.owner.lastName}` : null,
     agentId: u.agentId,
     agentName: u.agent?.name ?? null,
+    isPublished: u.isPublished,
+    publishedAt: u.publishedAt ? u.publishedAt.toISOString() : null,
+    slug: u.slug,
+    featured: u.featured,
   }));
+
+  const photoDocs = await prisma.document.findMany({
+    where: {
+      companyId,
+      linkedType: "UNIT",
+      category: "PHOTO",
+      linkedId: { in: units.map((u) => u.id) },
+    },
+    select: { id: true, fileUrl: true, name: true, linkedId: true },
+    orderBy: { createdAt: "asc" },
+  });
+  const photosByUnit: Record<
+    string,
+    { id: string; url: string; name: string }[]
+  > = {};
+  for (const doc of photoDocs) {
+    if (!doc.linkedId) continue;
+    (photosByUnit[doc.linkedId] ??= []).push({
+      id: doc.id,
+      url: doc.fileUrl,
+      name: doc.name,
+    });
+  }
+
+  const inquiries = hasPermission(ctx, "inquiry:view")
+    ? await prisma.propertyInquiry.findMany({
+        where: { companyId, unit: { buildingId } },
+        include: { unit: { select: { unitNumber: true } } },
+        orderBy: { createdAt: "desc" },
+        take: 20,
+      })
+    : [];
 
   const canUpdate = hasPermission(ctx, "property:update");
   const occupied = units.filter((u) => u.status === "OCCUPIED").length;
@@ -180,7 +217,10 @@ export default async function BuildingDetailPage({
             <ArrowLeft className="size-3.5" />
             Properties
           </Link>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
+            <div className="flex size-9 items-center justify-center rounded-lg bg-emerald-500/10">
+              <Building2 className="size-4.5 text-emerald-400" />
+            </div>
             <h1 className="text-2xl font-semibold tracking-tight">
               {building.name}
             </h1>
@@ -261,11 +301,29 @@ export default async function BuildingDetailPage({
             floors={floors}
             owners={owners}
             agents={agents}
+            photosByUnit={photosByUnit}
             currency={ctx.membership.company.currency}
             canCreate={hasPermission(ctx, "unit:create")}
             canUpdate={hasPermission(ctx, "unit:update")}
             canDelete={hasPermission(ctx, "unit:delete")}
+            canPublish={hasPermission(ctx, "unit:publish")}
+            canUpload={hasPermission(ctx, "document:upload")}
           />
+          {hasPermission(ctx, "inquiry:view") && (
+            <InquiriesCard
+              inquiries={inquiries.map((i) => ({
+                id: i.id,
+                unitNumber: i.unit.unitNumber,
+                name: i.name,
+                email: i.email,
+                phone: i.phone,
+                message: i.message,
+                respondedAt: i.respondedAt ? i.respondedAt.toISOString() : null,
+                createdAt: i.createdAt.toISOString(),
+              }))}
+              canUpdate={hasPermission(ctx, "inquiry:update")}
+            />
+          )}
         </div>
       </div>
     </div>

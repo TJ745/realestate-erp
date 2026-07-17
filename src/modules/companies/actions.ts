@@ -175,3 +175,23 @@ export const updateCompany = createCompanyAction({
     return { companyId: company.id };
   },
 });
+
+/** Sets the company logo — separate from the profile form so it saves immediately on upload. */
+export const setCompanyLogo = createCompanyAction({
+  schema: z.object({ logoUrl: z.url() }),
+  permission: "company:update",
+  handler: async ({ logoUrl }, { ctx, companyId }) => {
+    await prisma.company.update({
+      where: { id: companyId },
+      data: { logo: logoUrl },
+    });
+    await writeAuditLog({
+      companyId,
+      actorId: ctx.user.id,
+      action: "company.update_logo",
+      entityType: "Company",
+      entityId: companyId,
+    });
+    return { logoUrl };
+  },
+});

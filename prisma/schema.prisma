@@ -173,6 +173,7 @@ model Company {
   calendarEvents CalendarEvent[]
   automationRules AutomationRule[]
   automationRuns  AutomationRun[]
+  propertyInquiries PropertyInquiry[]
 
   @@map("company")
 }
@@ -295,6 +296,12 @@ model Membership {
   role      Role             @relation(fields: [roleId], references: [id])
   status    MembershipStatus @default(ACTIVE)
   jobTitle  String?
+  // Portal identity: set on exactly one of these turns the membership
+  // into a portal login scoped to that contact's/vendor's own records.
+  contactId String?
+  contact   Contact?         @relation("PortalContact", fields: [contactId], references: [id], onDelete: SetNull)
+  vendorId  String?
+  vendor    Vendor?          @relation("PortalVendor", fields: [vendorId], references: [id], onDelete: SetNull)
   createdAt DateTime         @default(now())
   updatedAt DateTime         @updatedAt
 
@@ -325,6 +332,11 @@ model Invitation {
   expiresAt   DateTime
   invitedById String
   invitedBy   User             @relation("InvitedBy", fields: [invitedById], references: [id])
+  // Carried onto the membership at accept — makes it a portal login.
+  contactId   String?
+  contact     Contact?         @relation("PortalInviteContact", fields: [contactId], references: [id], onDelete: Cascade)
+  vendorId    String?
+  vendor      Vendor?          @relation("PortalInviteVendor", fields: [vendorId], references: [id], onDelete: Cascade)
   createdAt   DateTime         @default(now())
 
   @@unique([companyId, email])
@@ -450,6 +462,8 @@ model Contact {
   maintenanceTickets MaintenanceTicket[] @relation("TicketTenant")
   invoices       Invoice[]  @relation("InvoiceContact")
   calendarEvents CalendarEvent[]
+  portalMemberships Membership[] @relation("PortalContact")
+  portalInvitations Invitation[] @relation("PortalInviteContact")
 
   @@index([companyId, status])
   @@index([companyId, lastName, firstName])
@@ -685,17 +699,42 @@ model Unit {
   owner      Contact?        @relation("UnitOwner", fields: [ownerId], references: [id], onDelete: SetNull)
   agentId    String?
   agent      User?           @relation("UnitAgent", fields: [agentId], references: [id], onDelete: SetNull)
+  // Public listing site.
+  isPublished Boolean        @default(false)
+  publishedAt DateTime?
+  slug        String?        @unique
+  featured    Boolean        @default(false)
   createdAt  DateTime        @default(now())
   updatedAt  DateTime        @updatedAt
 
   leases Lease[]
   sales  Sale[]
   maintenanceTickets MaintenanceTicket[]
+  inquiries PropertyInquiry[]
 
   @@unique([buildingId, unitNumber])
   @@index([companyId, status])
   @@index([companyId, buildingId])
+  @@index([isPublished, featured])
   @@map("unit")
+}
+
+model PropertyInquiry {
+  id          String    @id @default(cuid())
+  companyId   String
+  company     Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  unitId      String
+  unit        Unit      @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  name        String
+  email       String
+  phone       String?
+  message     String
+  respondedAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([companyId])
+  @@index([unitId])
+  @@map("property_inquiry")
 }
 
 // -------------------------------------------------------------
@@ -919,6 +958,8 @@ model Vendor {
 
   tickets  MaintenanceTicket[]
   expenses Expense[]
+  portalMemberships Membership[] @relation("PortalVendor")
+  portalInvitations Invitation[] @relation("PortalInviteVendor")
 
   @@unique([companyId, name])
   @@index([companyId, status])

@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -14,7 +13,6 @@ export function AcceptInvitationButton({
   token: string;
   companyName: string;
 }) {
-  const router = useRouter();
   const [joining, setJoining] = useState(false);
 
   async function handleAccept() {
@@ -25,9 +23,12 @@ export function AcceptInvitationButton({
       toast.error(result.error);
       return;
     }
-    toast.success(`Welcome to ${result.data.companyName}!`);
-    router.push("/dashboard");
-    router.refresh();
+    // Hard navigation, not router.push/refresh: this just created a brand
+    // new membership (and possibly flipped activeCompanyId), and a
+    // client-side transition can land on a stale cached route segment
+    // that never picks it up — same class of bug as the company switcher.
+    // A full reload guarantees the next page is server-rendered fresh.
+    window.location.assign(result.data.isPortal ? "/portal" : "/dashboard");
   }
 
   return (

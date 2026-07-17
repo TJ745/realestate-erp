@@ -3,6 +3,7 @@ import { IdCard, Pencil, Plus } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import {
   Table,
   TableBody,
@@ -124,15 +125,11 @@ export default async function EmployeesPage() {
       </div>
 
       {rows.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-md border border-dashed py-16 text-center">
-          <IdCard className="size-8 text-muted-foreground" />
-          <div>
-            <p className="font-medium">No employees yet</p>
-            <p className="text-sm text-muted-foreground">
-              Add your team to track leave, attendance, and payroll.
-            </p>
-          </div>
-        </div>
+        <EmptyState
+          icon={IdCard}
+          title="No employees yet"
+          description="Add your team to track leave, attendance, and payroll."
+        />
       ) : (
         <div className="rounded-md border">
           <Table>

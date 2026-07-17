@@ -169,12 +169,19 @@ export default async function CalendarPage({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Calendar</h1>
-          <p className="text-sm text-muted-foreground">
-            Viewings, meetings, follow-ups, lease expiries, rent due, and
-            maintenance in one view
-          </p>
+        <div className="flex items-center gap-3">
+          <div className="flex size-10 items-center justify-center rounded-lg bg-slate-500/10">
+            <CalendarDays className="size-5 text-slate-400" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight">
+              Calendar
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              Viewings, meetings, follow-ups, lease expiries, rent due, and
+              maintenance in one view
+            </p>
+          </div>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="icon" className="size-8" asChild>

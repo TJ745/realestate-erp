@@ -3,7 +3,16 @@ import { NextResponse, type NextRequest } from "next/server";
 
 const AUTH_PAGES = new Set(["/sign-in", "/sign-up"]);
 
-const PUBLIC_PREFIXES = ["/accept-invitation", "/forgot-password"];
+const PUBLIC_PREFIXES = [
+  "/accept-invitation",
+  "/forgot-password",
+  "/features",
+  "/pricing",
+  "/about",
+  "/contact",
+  "/pproperties",
+  "/sitemap.xml",
+];
 
 function isPublic(pathname: string): boolean {
   if (pathname === "/" || AUTH_PAGES.has(pathname)) return true;

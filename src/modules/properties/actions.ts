@@ -14,12 +14,40 @@ import {
   deleteFloorSchema,
   deletePortfolioSchema,
   deleteUnitSchema,
+  markInquiryRespondedSchema,
   portfolioSchema,
+  publishUnitSchema,
+  setUnitFeaturedSchema,
   setUnitStatusSchema,
+  unpublishUnitSchema,
   updateBuildingSchema,
   updatePortfolioSchema,
   updateUnitSchema,
 } from "@/modules/properties/schemas";
+
+function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)+/g, "")
+    .slice(0, 64);
+}
+
+/** Slugs are unique across ALL companies — the public listing site is one shared marketplace. */
+async function uniqueUnitSlug(base: string): Promise<string> {
+  const seed = slugify(base) || "listing";
+  const taken = await prisma.unit.findMany({
+    where: { slug: { startsWith: seed } },
+    select: { slug: true },
+  });
+  const slugs = new Set(taken.map((u) => u.slug));
+  if (!slugs.has(seed)) return seed;
+  for (let i = 2; ; i++) {
+    const candidate = `${seed}-${i}`;
+    if (!slugs.has(candidate)) return candidate;
+  }
+}
 
 function isUniqueViolation(error: unknown): boolean {
   return (
@@ -448,6 +476,84 @@ export const setUnitStatus = createCompanyAction({
   },
 });
 
+export const publishUnit = createCompanyAction({
+  schema: publishUnitSchema,
+  permission: "unit:publish",
+  handler: async ({ id }, { ctx, db, companyId }) => {
+    const unit = await db.unit.findUnique({
+      where: { id },
+      include: { building: { select: { name: true, city: true } } },
+    });
+    if (!unit) throw new ActionError("Unit not found.");
+    const slug =
+      unit.slug ??
+      (await uniqueUnitSlug(
+        `${unit.building.name} ${unit.unitNumber} ${unit.type}`,
+      ));
+    await db.unit.update({
+      where: { id: unit.id },
+      data: { isPublished: true, publishedAt: new Date(), slug },
+    });
+    await writeAuditLog({
+      companyId,
+      actorId: ctx.user.id,
+      action: "unit.publish",
+      entityType: "Unit",
+      entityId: unit.id,
+      after: { slug },
+    });
+    revalidatePath(`/properties/${unit.buildingId}`);
+    revalidatePath("/pproperties");
+    revalidatePath(`/pproperties/${slug}`);
+    return { id: unit.id, slug };
+  },
+});
+
+export const unpublishUnit = createCompanyAction({
+  schema: unpublishUnitSchema,
+  permission: "unit:publish",
+  handler: async ({ id }, { ctx, db, companyId }) => {
+    const unit = await db.unit.findUnique({ where: { id } });
+    if (!unit) throw new ActionError("Unit not found.");
+    await db.unit.update({
+      where: { id: unit.id },
+      data: { isPublished: false },
+    });
+    await writeAuditLog({
+      companyId,
+      actorId: ctx.user.id,
+      action: "unit.unpublish",
+      entityType: "Unit",
+      entityId: unit.id,
+    });
+    revalidatePath(`/properties/${unit.buildingId}`);
+    revalidatePath("/pproperties");
+    if (unit.slug) revalidatePath(`/pproperties/${unit.slug}`);
+    return { id: unit.id };
+  },
+});
+
+export const setUnitFeatured = createCompanyAction({
+  schema: setUnitFeaturedSchema,
+  permission: "unit:publish",
+  handler: async ({ id, featured }, { ctx, db, companyId }) => {
+    const unit = await db.unit.findUnique({ where: { id } });
+    if (!unit) throw new ActionError("Unit not found.");
+    await db.unit.update({ where: { id: unit.id }, data: { featured } });
+    await writeAuditLog({
+      companyId,
+      actorId: ctx.user.id,
+      action: "unit.featured_change",
+      entityType: "Unit",
+      entityId: unit.id,
+      after: { featured },
+    });
+    revalidatePath(`/properties/${unit.buildingId}`);
+    revalidatePath("/pproperties");
+    return { id: unit.id };
+  },
+});
+
 export const deleteUnit = createCompanyAction({
   schema: deleteUnitSchema,
   permission: "unit:delete",
@@ -464,6 +570,28 @@ export const deleteUnit = createCompanyAction({
       before: { unitNumber: unit.unitNumber },
     });
     revalidatePath(`/properties/${unit.buildingId}`);
+    return { id };
+  },
+});
+
+export const markInquiryResponded = createCompanyAction({
+  schema: markInquiryRespondedSchema,
+  permission: "inquiry:update",
+  handler: async ({ id }, { ctx, db, companyId }) => {
+    const inquiry = await db.propertyInquiry.findUnique({ where: { id } });
+    if (!inquiry) throw new ActionError("Inquiry not found.");
+    await db.propertyInquiry.update({
+      where: { id },
+      data: { respondedAt: new Date() },
+    });
+    await writeAuditLog({
+      companyId,
+      actorId: ctx.user.id,
+      action: "inquiry.responded",
+      entityType: "PropertyInquiry",
+      entityId: id,
+    });
+    revalidatePath(`/properties/${inquiry.unitId}`);
     return { id };
   },
 });

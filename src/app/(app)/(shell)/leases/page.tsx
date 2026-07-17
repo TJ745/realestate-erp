@@ -5,12 +5,7 @@ import { Suspense } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 import {
   Table,
   TableBody,
@@ -19,6 +14,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { StatCard } from "@/components/stat-card";
 import { hasPermission, requirePermission } from "@/lib/auth/session";
 import { prisma } from "@/lib/db";
 import { formatDate, formatMoney } from "@/lib/format";
@@ -211,11 +207,16 @@ export default async function LeasesPage({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Leases</h1>
-          <p className="text-sm text-muted-foreground">
-            Agreements, renewals, and rent collection
-          </p>
+        <div className="flex items-center gap-3">
+          <div className="flex size-10 items-center justify-center rounded-lg bg-violet-500/10">
+            <FileText className="size-5 text-violet-400" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight">Leases</h1>
+            <p className="text-sm text-muted-foreground">
+              Agreements, renewals, and rent collection
+            </p>
+          </div>
         </div>
         {hasPermission(ctx, "lease:create") && (
           <LeaseDialog
@@ -233,20 +234,14 @@ export default async function LeasesPage({
 
       <div className="grid gap-4 sm:grid-cols-3">
         {stats.map((stat) => (
-          <Card key={stat.title}>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                {stat.title}
-              </CardTitle>
-              <stat.icon className="size-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-semibold">{stat.value}</div>
-              {"hint" in stat && stat.hint && (
-                <p className="text-xs text-muted-foreground">{stat.hint}</p>
-              )}
-            </CardContent>
-          </Card>
+          <StatCard
+            key={stat.title}
+            icon={stat.icon}
+            label={stat.title}
+            value={stat.value}
+            hint={"hint" in stat ? stat.hint : undefined}
+            color="violet"
+          />
         ))}
       </div>
 
@@ -255,17 +250,15 @@ export default async function LeasesPage({
       </Suspense>
 
       {rows.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-md border border-dashed py-16 text-center">
-          <FileText className="size-8 text-muted-foreground" />
-          <div>
-            <p className="font-medium">No leases found</p>
-            <p className="text-sm text-muted-foreground">
-              {q || status
-                ? "Try adjusting your search or filters."
-                : "Create your first lease to start collecting rent."}
-            </p>
-          </div>
-        </div>
+        <EmptyState
+          icon={FileText}
+          title="No leases found"
+          description={
+            q || status
+              ? "Try adjusting your search or filters."
+              : "Create your first lease to start collecting rent."
+          }
+        />
       ) : (
         <div className="rounded-md border">
           <Table>

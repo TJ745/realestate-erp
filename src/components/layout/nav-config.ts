@@ -1,7 +1,6 @@
 import {
   BarChart3,
   Building,
-  Building2,
   CalendarDays,
   Calculator,
   Contact,
@@ -11,19 +10,16 @@ import {
   IdCard,
   KeyRound,
   LayoutDashboard,
-  ScrollText,
   Settings,
-  ShieldCheck,
   Target,
   Truck,
   UserCog,
-  Users,
   Wrench,
-  Zap,
   type LucideIcon,
 } from "lucide-react";
 
 import type { Permission } from "@/lib/permissions/catalog";
+import type { ColorKey } from "@/lib/module-colors";
 
 export type NavItem = {
   title: string;
@@ -31,14 +27,28 @@ export type NavItem = {
   icon: LucideIcon;
   /** Hidden unless the user holds this permission. */
   permission?: Permission;
+  /** Hidden unless the user holds at least one of these permissions. */
+  anyPermission?: Permission[];
   /** Module not built yet — rendered disabled with a "Soon" badge. */
   soon?: boolean;
+  /** Accent color for the active/hover state — see src/lib/module-colors.ts. */
+  color: ColorKey;
 };
 
 export type NavSection = {
   label: string;
   items: NavItem[];
 };
+
+/** Every permission gating a tab inside Settings — used by the sidebar's single "Settings" entry. */
+export const SETTINGS_PERMISSIONS: Permission[] = [
+  "company:update",
+  "branch:view",
+  "member:view",
+  "role:view",
+  "automation:view",
+  "audit:view",
+];
 
 export const NAV_SECTIONS: NavSection[] = [
   {
@@ -49,18 +59,21 @@ export const NAV_SECTIONS: NavSection[] = [
         href: "/dashboard",
         icon: LayoutDashboard,
         permission: "dashboard:view",
+        color: "blue",
       },
       {
         title: "Reports",
         href: "/reports",
         icon: BarChart3,
         permission: "report:view",
+        color: "indigo",
       },
       {
         title: "Calendar",
         href: "/calendar",
         icon: CalendarDays,
         permission: "calendar:view",
+        color: "slate",
       },
     ],
   },
@@ -72,12 +85,14 @@ export const NAV_SECTIONS: NavSection[] = [
         href: "/contacts",
         icon: Contact,
         permission: "contact:view",
+        color: "cyan",
       },
       {
         title: "Leads",
         href: "/leads",
         icon: Target,
         permission: "lead:view",
+        color: "cyan",
       },
     ],
   },
@@ -89,32 +104,35 @@ export const NAV_SECTIONS: NavSection[] = [
         href: "/properties",
         icon: Building,
         permission: "property:view",
+        color: "emerald",
       },
       {
         title: "Sales",
         href: "/sales",
         icon: Handshake,
         permission: "sale:view",
+        color: "amber",
       },
       {
         title: "Leases",
         href: "/leases",
         icon: FileText,
         permission: "lease:view",
+        color: "violet",
       },
       {
         title: "Tenants",
         href: "/tenants",
         icon: KeyRound,
         permission: "tenant:view",
-        soon: true,
+        color: "orange",
       },
       {
         title: "Owners",
         href: "/owners",
         icon: UserCog,
         permission: "owner:view",
-        soon: true,
+        color: "purple",
       },
     ],
   },
@@ -126,30 +144,35 @@ export const NAV_SECTIONS: NavSection[] = [
         href: "/maintenance",
         icon: Wrench,
         permission: "maintenance:view",
+        color: "red",
       },
       {
         title: "Vendors",
         href: "/vendors",
         icon: Truck,
         permission: "vendor:view",
+        color: "rose",
       },
       {
         title: "Accounting",
         href: "/accounting",
         icon: Calculator,
         permission: "accounting:view",
+        color: "green",
       },
       {
         title: "HR",
         href: "/hr",
         icon: IdCard,
         permission: "hr:view",
+        color: "teal",
       },
       {
         title: "Documents",
         href: "/documents",
         icon: FolderOpen,
         permission: "document:view",
+        color: "slate",
       },
     ],
   },
@@ -157,40 +180,11 @@ export const NAV_SECTIONS: NavSection[] = [
     label: "Administration",
     items: [
       {
-        title: "Automation",
-        href: "/automation",
-        icon: Zap,
-        permission: "automation:view",
-      },
-      {
-        title: "Company",
-        href: "/settings/general",
+        title: "Settings",
+        href: "/settings",
         icon: Settings,
-        permission: "company:update",
-      },
-      {
-        title: "Branches",
-        href: "/settings/branches",
-        icon: Building2,
-        permission: "branch:view",
-      },
-      {
-        title: "Members",
-        href: "/settings/members",
-        icon: Users,
-        permission: "member:view",
-      },
-      {
-        title: "Roles & permissions",
-        href: "/settings/roles",
-        icon: ShieldCheck,
-        permission: "role:view",
-      },
-      {
-        title: "Audit log",
-        href: "/settings/audit",
-        icon: ScrollText,
-        permission: "audit:view",
+        anyPermission: SETTINGS_PERMISSIONS,
+        color: "slate",
       },
     ],
   },
@@ -199,10 +193,15 @@ export const NAV_SECTIONS: NavSection[] = [
 /** Sections with only the items the given permissions allow. */
 export function filterNavSections(permissions: readonly string[]): NavSection[] {
   const held = new Set(permissions);
+  const visible = (item: NavItem) => {
+    if (item.permission && held.has(item.permission)) return true;
+    if (item.anyPermission && item.anyPermission.some((p) => held.has(p))) {
+      return true;
+    }
+    return !item.permission && !item.anyPermission;
+  };
   return NAV_SECTIONS.map((section) => ({
     ...section,
-    items: section.items.filter(
-      (item) => !item.permission || held.has(item.permission),
-    ),
+    items: section.items.filter(visible),
   })).filter((section) => section.items.length > 0);
 }

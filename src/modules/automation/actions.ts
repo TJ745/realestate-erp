@@ -42,7 +42,7 @@ export const upsertAutomationRule = createCompanyAction({
       entityId: rule.id,
       after: { trigger: input.trigger, enabled: input.isEnabled, ...config },
     });
-    revalidatePath("/automation");
+    revalidatePath("/settings/automation");
     return { id: rule.id };
   },
 });
@@ -60,7 +60,7 @@ export const runSweepNow = createCompanyAction({
       entityType: "AutomationRule",
       after: { processed: result.processed },
     });
-    revalidatePath("/automation");
+    revalidatePath("/settings/automation");
     return result;
   },
 });

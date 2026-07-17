@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowLeft, Pencil } from "lucide-react";
+import { ArrowLeft, Handshake, Pencil } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -228,6 +228,9 @@ export default async function SaleDetailPage({
             Sales
           </Link>
           <div className="flex items-center gap-2">
+            <div className="flex size-9 items-center justify-center rounded-lg bg-amber-500/10">
+              <Handshake className="size-4.5 text-amber-400" />
+            </div>
             <h1 className="text-2xl font-semibold tracking-tight">
               {sale.saleNumber}
             </h1>

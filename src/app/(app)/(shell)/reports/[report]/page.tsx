@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, FileSearch } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { EmptyState } from "@/components/ui/empty-state";
 import {
   Table,
   TableBody,
@@ -109,9 +110,7 @@ export default async function ReportPage({
       )}
 
       {data.rows.length === 0 ? (
-        <div className="rounded-md border border-dashed py-16 text-center text-sm text-muted-foreground">
-          No data for this period.
-        </div>
+        <EmptyState icon={FileSearch} title="No data for this period" />
       ) : (
         <div className="rounded-md border">
           <Table>

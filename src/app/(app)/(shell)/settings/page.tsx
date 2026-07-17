@@ -9,6 +9,7 @@ const TAB_ORDER: { href: string; permission: Permission }[] = [
   { href: "/settings/branches", permission: "branch:view" },
   { href: "/settings/members", permission: "member:view" },
   { href: "/settings/roles", permission: "role:view" },
+  { href: "/settings/automation", permission: "automation:view" },
   { href: "/settings/audit", permission: "audit:view" },
 ];
 

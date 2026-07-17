@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { requireSession } from "@/lib/auth/session";
 import { prisma } from "@/lib/db";
 import { cn } from "@/lib/utils";
@@ -40,27 +41,28 @@ export default async function NotificationsPage({
   return (
     <div className="mx-auto w-full max-w-2xl space-y-4">
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            Notifications
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            {total} total{unread > 0 && ` · ${unread} unread`}
-          </p>
+        <div className="flex items-center gap-3">
+          <div className="flex size-10 items-center justify-center rounded-lg bg-slate-500/10">
+            <Bell className="size-5 text-slate-400" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight">
+              Notifications
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              {total} total{unread > 0 && ` · ${unread} unread`}
+            </p>
+          </div>
         </div>
         {unread > 0 && <MarkAllReadButton />}
       </div>
 
       {rows.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-md border border-dashed py-16 text-center">
-          <Bell className="size-8 text-muted-foreground" />
-          <div>
-            <p className="font-medium">No notifications yet</p>
-            <p className="text-sm text-muted-foreground">
-              Assignments and updates from your team will land here.
-            </p>
-          </div>
-        </div>
+        <EmptyState
+          icon={Bell}
+          title="No notifications yet"
+          description="Assignments and updates from your team will land here."
+        />
       ) : (
         <ol className="divide-y rounded-md border">
           {rows.map((row) => {

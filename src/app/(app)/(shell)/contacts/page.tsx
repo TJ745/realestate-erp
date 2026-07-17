@@ -5,6 +5,7 @@ import { Suspense } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import {
   Table,
   TableBody,
@@ -98,11 +99,16 @@ export default async function ContactsPage({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Contacts</h1>
-          <p className="text-sm text-muted-foreground">
-            {total} contact{total === 1 ? "" : "s"}
-          </p>
+        <div className="flex items-center gap-3">
+          <div className="flex size-10 items-center justify-center rounded-lg bg-cyan-500/10">
+            <Users className="size-5 text-cyan-400" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight">Contacts</h1>
+            <p className="text-sm text-muted-foreground">
+              {total} contact{total === 1 ? "" : "s"}
+            </p>
+          </div>
         </div>
         {canCreate && (
           <ContactDialog
@@ -123,17 +129,15 @@ export default async function ContactsPage({
       </Suspense>
 
       {contacts.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-md border border-dashed py-16 text-center">
-          <Users className="size-8 text-muted-foreground" />
-          <div>
-            <p className="font-medium">No contacts found</p>
-            <p className="text-sm text-muted-foreground">
-              {q || typeFilter
-                ? "Try adjusting your search or filters."
-                : "Add your first buyer, seller, landlord, or tenant."}
-            </p>
-          </div>
-        </div>
+        <EmptyState
+          icon={Users}
+          title="No contacts found"
+          description={
+            q || typeFilter
+              ? "Try adjusting your search or filters."
+              : "Add your first buyer, seller, landlord, or tenant."
+          }
+        />
       ) : (
         <div className="rounded-md border">
           <Table>

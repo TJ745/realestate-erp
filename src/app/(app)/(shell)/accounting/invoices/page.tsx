@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { FileSpreadsheet, Plus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { hasPermission, requirePermission } from "@/lib/auth/session";
 import { prisma } from "@/lib/db";
 import { InvoiceDialog } from "@/modules/accounting/components/invoice-dialog";
@@ -82,15 +83,11 @@ export default async function InvoicesPage() {
       </div>
 
       {rows.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-md border border-dashed py-16 text-center">
-          <FileSpreadsheet className="size-8 text-muted-foreground" />
-          <div>
-            <p className="font-medium">No invoices yet</p>
-            <p className="text-sm text-muted-foreground">
-              Bill owners, tenants, or corporate clients for services.
-            </p>
-          </div>
-        </div>
+        <EmptyState
+          icon={FileSpreadsheet}
+          title="No invoices yet"
+          description="Bill owners, tenants, or corporate clients for services."
+        />
       ) : (
         <InvoicesTable
           invoices={rows}

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowLeft, Pencil } from "lucide-react";
+import { ArrowLeft, Banknote, FileText, Pencil } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -228,6 +228,9 @@ export default async function LeaseDetailPage({
             Leases
           </Link>
           <div className="flex items-center gap-2">
+            <div className="flex size-9 items-center justify-center rounded-lg bg-violet-500/10">
+              <FileText className="size-4.5 text-violet-400" />
+            </div>
             <h1 className="text-2xl font-semibold tracking-tight">
               {lease.leaseNumber}
             </h1>
@@ -299,7 +302,8 @@ export default async function LeaseDetailPage({
         </Card>
 
         <div className="space-y-3 lg:col-span-2">
-          <h2 className="text-base font-semibold">
+          <h2 className="flex items-center gap-2 text-base font-semibold">
+            <Banknote className="size-4 text-violet-400" />
             Rent schedule ({payments.length} installments)
           </h2>
           <PaymentsTable

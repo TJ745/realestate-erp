@@ -3,6 +3,7 @@ import { Banknote } from "lucide-react";
 import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/ui/empty-state";
 import {
   Table,
   TableBody,
@@ -39,16 +40,11 @@ export default async function IncomePage() {
       </p>
 
       {rows.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-md border border-dashed py-16 text-center">
-          <Banknote className="size-8 text-muted-foreground" />
-          <div>
-            <p className="font-medium">No income recorded yet</p>
-            <p className="text-sm text-muted-foreground">
-              Mark rent installments, sale payments, or invoices as paid and
-              they&apos;ll show up here.
-            </p>
-          </div>
-        </div>
+        <EmptyState
+          icon={Banknote}
+          title="No income recorded yet"
+          description="Mark rent installments, sale payments, or invoices as paid and they'll show up here."
+        />
       ) : (
         <div className="rounded-md border">
           <Table>

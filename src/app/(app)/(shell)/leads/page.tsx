@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Plus } from "lucide-react";
+import { Plus, Target } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { hasPermission, requirePermission } from "@/lib/auth/session";
@@ -71,11 +71,16 @@ export default async function LeadsPage() {
   return (
     <div className="flex h-full flex-col space-y-4">
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Leads</h1>
-          <p className="text-sm text-muted-foreground">
-            {open} open lead{open === 1 ? "" : "s"} in the pipeline
-          </p>
+        <div className="flex items-center gap-3">
+          <div className="flex size-10 items-center justify-center rounded-lg bg-cyan-500/10">
+            <Target className="size-5 text-cyan-400" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight">Leads</h1>
+            <p className="text-sm text-muted-foreground">
+              {open} open lead{open === 1 ? "" : "s"} in the pipeline
+            </p>
+          </div>
         </div>
         {hasPermission(ctx, "lead:create") && (
           <LeadDialog

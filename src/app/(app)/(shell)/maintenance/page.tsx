@@ -5,12 +5,7 @@ import { Suspense } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 import {
   Table,
   TableBody,
@@ -19,6 +14,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { StatCard } from "@/components/stat-card";
 import { hasPermission, requirePermission } from "@/lib/auth/session";
 import { prisma } from "@/lib/db";
 import { cn } from "@/lib/utils";
@@ -29,6 +25,7 @@ import {
   TICKET_PRIORITIES,
   TICKET_STATUSES,
 } from "@/modules/maintenance/schemas";
+import { TICKET_STATUS_STYLES } from "@/modules/maintenance/status-styles";
 import type {
   BuildingOption,
   TenantPickerOption,
@@ -45,18 +42,6 @@ const OPEN_STATUSES = [
   "ASSIGNED",
   "IN_PROGRESS",
 ] as const;
-
-const STATUS_STYLES: Record<string, string> = {
-  REQUESTED: "border-sky-400/40 text-sky-400",
-  APPROVED: "border-violet-400/40 text-violet-400",
-  ASSIGNED: "border-amber-400/40 text-amber-400",
-  IN_PROGRESS: "border-orange-400/40 text-orange-400",
-  COMPLETED: "border-emerald-400/40 text-emerald-400",
-  INVOICED: "border-emerald-400/40 text-emerald-400",
-  CLOSED: "text-muted-foreground",
-  REJECTED: "text-muted-foreground",
-  CANCELLED: "text-muted-foreground",
-};
 
 const PRIORITY_STYLES: Record<string, string> = {
   LOW: "text-muted-foreground",
@@ -209,13 +194,18 @@ export default async function MaintenancePage({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            Maintenance
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Requests, approvals, technician work, and invoicing
-          </p>
+        <div className="flex items-center gap-3">
+          <div className="flex size-10 items-center justify-center rounded-lg bg-red-500/10">
+            <Wrench className="size-5 text-red-400" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight">
+              Maintenance
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              Requests, approvals, technician work, and invoicing
+            </p>
+          </div>
         </div>
         {hasPermission(ctx, "maintenance:create") && (
           <TicketDialog
@@ -234,17 +224,13 @@ export default async function MaintenancePage({
 
       <div className="grid gap-4 sm:grid-cols-3">
         {stats.map((stat) => (
-          <Card key={stat.title}>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                {stat.title}
-              </CardTitle>
-              <stat.icon className="size-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-semibold">{stat.value}</div>
-            </CardContent>
-          </Card>
+          <StatCard
+            key={stat.title}
+            icon={stat.icon}
+            label={stat.title}
+            value={stat.value}
+            color="red"
+          />
         ))}
       </div>
 
@@ -253,17 +239,15 @@ export default async function MaintenancePage({
       </Suspense>
 
       {rows.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-md border border-dashed py-16 text-center">
-          <Wrench className="size-8 text-muted-foreground" />
-          <div>
-            <p className="font-medium">No tickets found</p>
-            <p className="text-sm text-muted-foreground">
-              {q || status || priority
-                ? "Try adjusting your search or filters."
-                : "Log the first maintenance request."}
-            </p>
-          </div>
-        </div>
+        <EmptyState
+          icon={Wrench}
+          title="No tickets found"
+          description={
+            q || status || priority
+              ? "Try adjusting your search or filters."
+              : "Log the first maintenance request."
+          }
+        />
       ) : (
         <div className="rounded-md border">
           <Table>
@@ -317,7 +301,7 @@ export default async function MaintenancePage({
                   <TableCell>
                     <Badge
                       variant="outline"
-                      className={STATUS_STYLES[row.status]}
+                      className={TICKET_STATUS_STYLES[row.status]}
                     >
                       {enumLabel(row.status)}
                     </Badge>

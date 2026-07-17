@@ -195,3 +195,20 @@ export const setUnitStatusSchema = z.object({
   id: z.string().min(1),
   status: z.enum(UNIT_STATUSES),
 });
+
+// ---------------------------------------------------------------
+// Publishing (public listing site)
+// ---------------------------------------------------------------
+
+export const publishUnitSchema = z.object({ id: z.string().min(1) });
+export const unpublishUnitSchema = z.object({ id: z.string().min(1) });
+export const setUnitFeaturedSchema = z.object({
+  id: z.string().min(1),
+  featured: z.boolean(),
+});
+
+// ---------------------------------------------------------------
+// Public listing inquiries (staff side)
+// ---------------------------------------------------------------
+
+export const markInquiryRespondedSchema = z.object({ id: z.string().min(1) });

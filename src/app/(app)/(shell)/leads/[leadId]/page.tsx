@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Pencil } from "lucide-react";
+import { Pencil, Target } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -126,20 +126,25 @@ export default async function LeadDetailPage({
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {lead.title}
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Contact:{" "}
-            <Link
-              href={`/contacts/${lead.contact.id}`}
-              className="font-medium text-foreground hover:underline"
-            >
-              {dto.contactName}
-            </Link>
-            {lead.contact.phone && ` · ${lead.contact.phone}`}
-          </p>
+        <div className="flex items-start gap-3">
+          <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-cyan-500/10">
+            <Target className="size-4.5 text-cyan-400" />
+          </div>
+          <div className="space-y-1">
+            <h1 className="text-2xl font-semibold tracking-tight">
+              {lead.title}
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              Contact:{" "}
+              <Link
+                href={`/contacts/${lead.contact.id}`}
+                className="font-medium text-foreground hover:underline"
+              >
+                {dto.contactName}
+              </Link>
+              {lead.contact.phone && ` · ${lead.contact.phone}`}
+            </p>
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <LeadControls

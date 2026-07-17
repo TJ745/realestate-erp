@@ -11,6 +11,11 @@ const TABS: { title: string; href: string; permission: Permission }[] = [
   { title: "Branches", href: "/settings/branches", permission: "branch:view" },
   { title: "Members", href: "/settings/members", permission: "member:view" },
   { title: "Roles", href: "/settings/roles", permission: "role:view" },
+  {
+    title: "Automation",
+    href: "/settings/automation",
+    permission: "automation:view",
+  },
   { title: "Audit log", href: "/settings/audit", permission: "audit:view" },
 ];
 

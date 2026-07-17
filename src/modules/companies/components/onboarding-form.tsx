@@ -1,8 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -22,6 +21,16 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { COUNTRIES } from "@/lib/countries";
+import { CURRENCIES } from "@/lib/currencies";
+import { getSupportedTimezones } from "@/lib/timezones";
 import { createCompany } from "@/modules/companies/actions";
 import {
   createCompanySchema,
@@ -29,8 +38,8 @@ import {
 } from "@/modules/companies/schemas";
 
 export function OnboardingForm() {
-  const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
+  const timezones = useMemo(() => getSupportedTimezones(), []);
 
   const form = useForm<CreateCompanyInput>({
     resolver: zodResolver(createCompanySchema),
@@ -52,8 +61,11 @@ export function OnboardingForm() {
       return;
     }
     toast.success("Company created. Welcome aboard!");
-    router.push("/dashboard");
-    router.refresh();
+    // Hard navigation, not router.push/refresh: this just set the user's
+    // activeCompanyId via a raw update, and a client-side transition can
+    // land on a stale cached route segment that never picks it up — same
+    // class of bug as the company switcher and portal-invite accept flow.
+    window.location.assign("/dashboard");
   }
 
   return (
@@ -108,12 +120,21 @@ export function OnboardingForm() {
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
                     <FieldLabel htmlFor="country">Country</FieldLabel>
-                    <Input
-                      {...field}
-                      id="country"
-                      maxLength={2}
-                      aria-invalid={fieldState.invalid}
-                    />
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <SelectTrigger
+                        id="country"
+                        aria-invalid={fieldState.invalid}
+                      >
+                        <SelectValue placeholder="Select country" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {COUNTRIES.map((c) => (
+                          <SelectItem key={c.code} value={c.code}>
+                            {c.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                     <FieldError errors={[fieldState.error]} />
                   </Field>
                 )}
@@ -124,12 +145,21 @@ export function OnboardingForm() {
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
                     <FieldLabel htmlFor="currency">Currency</FieldLabel>
-                    <Input
-                      {...field}
-                      id="currency"
-                      maxLength={3}
-                      aria-invalid={fieldState.invalid}
-                    />
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <SelectTrigger
+                        id="currency"
+                        aria-invalid={fieldState.invalid}
+                      >
+                        <SelectValue placeholder="Select currency" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {CURRENCIES.map((c) => (
+                          <SelectItem key={c.code} value={c.code}>
+                            {c.code}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                     <FieldError errors={[fieldState.error]} />
                   </Field>
                 )}
@@ -140,11 +170,21 @@ export function OnboardingForm() {
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
                     <FieldLabel htmlFor="timezone">Timezone</FieldLabel>
-                    <Input
-                      {...field}
-                      id="timezone"
-                      aria-invalid={fieldState.invalid}
-                    />
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <SelectTrigger
+                        id="timezone"
+                        aria-invalid={fieldState.invalid}
+                      >
+                        <SelectValue placeholder="Select timezone" />
+                      </SelectTrigger>
+                      <SelectContent className="max-h-72">
+                        {timezones.map((tz) => (
+                          <SelectItem key={tz} value={tz}>
+                            {tz}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                     <FieldError errors={[fieldState.error]} />
                   </Field>
                 )}

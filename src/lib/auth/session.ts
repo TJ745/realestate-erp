@@ -12,7 +12,18 @@ import type {
   Membership,
   Role,
 } from "@/generated/prisma/client";
-import type { Permission } from "@/lib/permissions/catalog";
+import { ALL_PERMISSIONS, type Permission } from "@/lib/permissions/catalog";
+
+/**
+ * The Company Owner role is documented (and shown in the UI) as always
+ * holding every permission, permanently locked from editing. Treating that
+ * as a live invariant here — rather than trusting the permissions array
+ * snapshotted onto the Role row at company-creation time — means it can
+ * never silently fall behind as new permissions are added to the catalog
+ * (which a stored snapshot otherwise would, for every company created
+ * before that catalog change).
+ */
+const COMPANY_OWNER_ROLE_NAME = "Company Owner";
 
 export class AuthenticationError extends Error {
   constructor(message = "You must be signed in to perform this action.") {
@@ -64,25 +75,39 @@ export const getSessionContext = cache(
     const session = await getSession();
     if (!session) return null;
 
-    const memberships = (await prisma.membership.findMany({
-      where: {
-        userId: session.user.id,
-        status: "ACTIVE",
-        company: { status: "ACTIVE" },
-      },
-      include: { role: true, company: true, branch: true },
-      orderBy: { createdAt: "asc" },
-    })) as ActiveMembership[];
+    // BetterAuth caches the session (incl. the user row) in a signed cookie
+    // for a few minutes (see `cookieCache` in auth.ts). Actions like
+    // setActiveCompany write straight to the User row via Prisma, so the
+    // cookie's copy of activeCompanyId/isSuperAdmin can be stale right
+    // after a switch. Re-read those two fields fresh on every request.
+    const [freshUser, memberships] = await Promise.all([
+      prisma.user.findUnique({
+        where: { id: session.user.id },
+        select: { activeCompanyId: true, isSuperAdmin: true },
+      }),
+      prisma.membership.findMany({
+        where: {
+          userId: session.user.id,
+          status: "ACTIVE",
+          company: { status: "ACTIVE" },
+        },
+        include: { role: true, company: true, branch: true },
+        orderBy: { createdAt: "asc" },
+      }) as Promise<ActiveMembership[]>,
+    ]);
 
-    const activeCompanyId = session.user.activeCompanyId ?? null;
+    const activeCompanyId = freshUser?.activeCompanyId ?? null;
     const membership =
       memberships.find((m) => m.companyId === activeCompanyId) ??
       memberships[0] ??
       null;
 
-    const permissions = new Set(
-      (membership?.role.permissions ?? []) as Permission[],
-    );
+    const isCompanyOwner =
+      membership?.role.isSystem &&
+      membership.role.name === COMPANY_OWNER_ROLE_NAME;
+    const permissions = isCompanyOwner
+      ? new Set(ALL_PERMISSIONS)
+      : new Set((membership?.role.permissions ?? []) as Permission[]);
 
     return {
       user: {
@@ -90,7 +115,7 @@ export const getSessionContext = cache(
         name: session.user.name,
         email: session.user.email,
         image: session.user.image,
-        isSuperAdmin: session.user.isSuperAdmin ?? false,
+        isSuperAdmin: freshUser?.isSuperAdmin ?? session.user.isSuperAdmin ?? false,
       },
       membership,
       memberships,

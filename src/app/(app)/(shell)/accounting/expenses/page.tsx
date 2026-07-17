@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Plus, ReceiptText } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { hasPermission, requirePermission } from "@/lib/auth/session";
 import { prisma } from "@/lib/db";
 import { ExpenseDialog } from "@/modules/accounting/components/expense-dialog";
@@ -53,15 +54,11 @@ export default async function ExpensesPage() {
       </div>
 
       {rows.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-md border border-dashed py-16 text-center">
-          <ReceiptText className="size-8 text-muted-foreground" />
-          <div>
-            <p className="font-medium">No expenses yet</p>
-            <p className="text-sm text-muted-foreground">
-              Log utilities, salaries, marketing, and vendor payments.
-            </p>
-          </div>
-        </div>
+        <EmptyState
+          icon={ReceiptText}
+          title="No expenses yet"
+          description="Log utilities, salaries, marketing, and vendor payments."
+        />
       ) : (
         <ExpensesTable
           expenses={rows}

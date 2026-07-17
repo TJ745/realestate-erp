@@ -7,6 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 import {
   Table,
   TableBody,
@@ -15,6 +16,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { StatCard } from "@/components/stat-card";
 import { requirePermission } from "@/lib/auth/session";
 import { cn } from "@/lib/utils";
 import { formatMoney } from "@/lib/format";
@@ -76,20 +78,14 @@ export default async function AccountingOverviewPage() {
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map((stat) => (
-          <Card key={stat.title}>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                {stat.title}
-              </CardTitle>
-              <stat.icon className="size-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-semibold">{stat.value}</div>
-              {"hint" in stat && stat.hint && (
-                <p className="text-xs text-muted-foreground">{stat.hint}</p>
-              )}
-            </CardContent>
-          </Card>
+          <StatCard
+            key={stat.title}
+            icon={stat.icon}
+            label={stat.title}
+            value={stat.value}
+            hint={"hint" in stat ? stat.hint : undefined}
+            color="green"
+          />
         ))}
       </div>
 
@@ -101,10 +97,12 @@ export default async function AccountingOverviewPage() {
         </CardHeader>
         <CardContent>
           {!hasAny ? (
-            <p className="py-8 text-center text-sm text-muted-foreground">
-              No money movement yet. Paid rent, sale payments, invoices, and
-              expenses will appear here automatically.
-            </p>
+            <EmptyState
+              icon={Wallet}
+              title="No money movement yet"
+              description="Paid rent, sale payments, invoices, and expenses will appear here automatically."
+              className="py-8"
+            />
           ) : (
             <div className="rounded-md border">
               <Table>

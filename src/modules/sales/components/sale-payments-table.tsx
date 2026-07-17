@@ -15,6 +15,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { EmptyState } from "@/components/ui/empty-state";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -181,7 +182,8 @@ export function SalePaymentsTable({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-semibold">
+        <h2 className="flex items-center gap-2 text-base font-semibold">
+          <Banknote className="size-4 text-amber-400" />
           Payment plan ({payments.length})
         </h2>
         {canManage && (
@@ -193,10 +195,12 @@ export function SalePaymentsTable({
       </div>
 
       {payments.length === 0 ? (
-        <div className="rounded-md border border-dashed py-10 text-center text-sm text-muted-foreground">
-          No payment plan yet — add the booking deposit, down payment, and
-          installments.
-        </div>
+        <EmptyState
+          icon={Banknote}
+          title="No payment plan yet"
+          description="Add the booking deposit, down payment, and installments."
+          className="py-10"
+        />
       ) : (
         <div className="rounded-md border">
           <Table>

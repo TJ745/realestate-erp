@@ -4,12 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 import {
   Table,
   TableBody,
@@ -18,6 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { StatCard } from "@/components/stat-card";
 import { hasPermission, requirePermission } from "@/lib/auth/session";
 import { prisma } from "@/lib/db";
 import { BuildingDialog } from "@/modules/properties/components/building-dialog";
@@ -160,11 +156,18 @@ export default async function PropertiesPage({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Properties</h1>
-          <p className="text-sm text-muted-foreground">
-            Portfolios, buildings, and units
-          </p>
+        <div className="flex items-center gap-3">
+          <div className="flex size-10 items-center justify-center rounded-lg bg-emerald-500/10">
+            <Building className="size-5 text-emerald-400" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight">
+              Properties
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              Portfolios, buildings, and units
+            </p>
+          </div>
         </div>
         <div className="flex gap-2">
           <PortfolioManager
@@ -192,20 +195,14 @@ export default async function PropertiesPage({
 
       <div className="grid gap-4 sm:grid-cols-3">
         {stats.map((stat) => (
-          <Card key={stat.title}>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                {stat.title}
-              </CardTitle>
-              <stat.icon className="size-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-semibold">{stat.value}</div>
-              {"hint" in stat && stat.hint && (
-                <p className="text-xs text-muted-foreground">{stat.hint}</p>
-              )}
-            </CardContent>
-          </Card>
+          <StatCard
+            key={stat.title}
+            icon={stat.icon}
+            label={stat.title}
+            value={stat.value}
+            hint={"hint" in stat ? stat.hint : undefined}
+            color="emerald"
+          />
         ))}
       </div>
 
@@ -214,17 +211,15 @@ export default async function PropertiesPage({
       </Suspense>
 
       {rows.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-md border border-dashed py-16 text-center">
-          <Building className="size-8 text-muted-foreground" />
-          <div>
-            <p className="font-medium">No buildings found</p>
-            <p className="text-sm text-muted-foreground">
-              {q || portfolio
-                ? "Try adjusting your search or filters."
-                : "Add your first building to start tracking units."}
-            </p>
-          </div>
-        </div>
+        <EmptyState
+          icon={Building}
+          title="No buildings found"
+          description={
+            q || portfolio
+              ? "Try adjusting your search or filters."
+              : "Add your first building to start tracking units."
+          }
+        />
       ) : (
         <div className="rounded-md border">
           <Table>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Plus, Truck } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { hasPermission, requirePermission } from "@/lib/auth/session";
 import { prisma } from "@/lib/db";
 import { VendorDialog } from "@/modules/maintenance/components/vendor-dialog";
@@ -53,12 +54,17 @@ export default async function VendorsPage() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Vendors</h1>
-          <p className="text-sm text-muted-foreground">
-            {rows.length} service provider{rows.length === 1 ? "" : "s"} —
-            ratings come from closed maintenance jobs
-          </p>
+        <div className="flex items-center gap-3">
+          <div className="flex size-10 items-center justify-center rounded-lg bg-rose-500/10">
+            <Truck className="size-5 text-rose-400" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight">Vendors</h1>
+            <p className="text-sm text-muted-foreground">
+              {rows.length} service provider{rows.length === 1 ? "" : "s"} —
+              ratings come from closed maintenance jobs
+            </p>
+          </div>
         </div>
         {hasPermission(ctx, "vendor:create") && (
           <VendorDialog
@@ -73,21 +79,17 @@ export default async function VendorsPage() {
       </div>
 
       {rows.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-md border border-dashed py-16 text-center">
-          <Truck className="size-8 text-muted-foreground" />
-          <div>
-            <p className="font-medium">No vendors yet</p>
-            <p className="text-sm text-muted-foreground">
-              Add contractors, cleaning, security, electrical, plumbing, and
-              HVAC providers.
-            </p>
-          </div>
-        </div>
+        <EmptyState
+          icon={Truck}
+          title="No vendors yet"
+          description="Add contractors, cleaning, security, electrical, plumbing, and HVAC providers."
+        />
       ) : (
         <VendorsTable
           vendors={rows}
           canUpdate={hasPermission(ctx, "vendor:update")}
           canDelete={hasPermission(ctx, "vendor:delete")}
+          canInvite={hasPermission(ctx, "member:invite")}
         />
       )}
     </div>

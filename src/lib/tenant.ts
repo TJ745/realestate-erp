@@ -41,6 +41,7 @@ const TENANT_MODELS = new Set([
   "CalendarEvent",
   "AutomationRule",
   "AutomationRun",
+  "PropertyInquiry",
 ]);
 
 export class TenantIsolationError extends Error {

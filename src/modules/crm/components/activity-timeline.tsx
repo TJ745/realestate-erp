@@ -5,6 +5,7 @@ import {
   Calendar,
   CheckCircle2,
   Circle,
+  History,
   Mail,
   MessageCircle,
   Phone,
@@ -16,6 +17,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -158,9 +160,7 @@ export function ActivityTimeline({
       )}
 
       {activities.length === 0 ? (
-        <p className="py-8 text-center text-sm text-muted-foreground">
-          No activity yet.
-        </p>
+        <EmptyState icon={History} title="No activity yet" className="py-8" />
       ) : (
         <ol className="space-y-3">
           {activities.map((activity) => {
@@ -175,8 +175,8 @@ export function ActivityTimeline({
               <li key={activity.id} className="flex gap-3">
                 <div
                   className={cn(
-                    "mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full border",
-                    overdue && "border-destructive text-destructive",
+                    "mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full border bg-cyan-500/10 text-cyan-400",
+                    overdue && "border-destructive bg-destructive/10 text-destructive",
                   )}
                 >
                   <meta.icon className="size-3.5" />

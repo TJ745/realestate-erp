@@ -49,6 +49,31 @@ export type DashboardData = {
   }[];
 };
 
+export type RecentActivityItem = {
+  id: string;
+  description: string;
+  userName: string | null;
+  createdAt: string;
+};
+
+export async function getRecentActivity(
+  companyId: string,
+  limit = 8,
+): Promise<RecentActivityItem[]> {
+  const rows = await prisma.activityLog.findMany({
+    where: { companyId },
+    include: { user: { select: { name: true } } },
+    orderBy: { createdAt: "desc" },
+    take: limit,
+  });
+  return rows.map((row) => ({
+    id: row.id,
+    description: row.description,
+    userName: row.user?.name ?? null,
+    createdAt: row.createdAt.toISOString(),
+  }));
+}
+
 function monthLabel(key: string): string {
   const [year, month] = key.split("-").map(Number);
   return new Date(Date.UTC(year, month - 1, 1)).toLocaleDateString("en", {

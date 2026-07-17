@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Plus, X } from "lucide-react";
+import { Check, CalendarX, Plus, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -18,6 +18,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { EmptyState } from "@/components/ui/empty-state";
 import {
   Field,
   FieldError,
@@ -263,9 +264,7 @@ export function LeaveManager({
       </div>
 
       {leaves.length === 0 ? (
-        <div className="rounded-md border border-dashed py-16 text-center text-sm text-muted-foreground">
-          No leave requests yet.
-        </div>
+        <EmptyState icon={CalendarX} title="No leave requests yet" />
       ) : (
         <div className="rounded-md border">
           <Table>

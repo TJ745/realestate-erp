@@ -6,11 +6,10 @@ import {
   DoorOpen,
   Settings2,
   Target,
-  TrendingDown,
-  TrendingUp,
   Trophy,
   Wallet,
   Wrench,
+  type LucideIcon,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -36,7 +35,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { StatCard } from "@/components/stat-card";
 import { formatMoney } from "@/lib/format";
+import type { ColorKey } from "@/lib/module-colors";
 import { CashFlowChart } from "@/modules/dashboard/components/cash-flow-chart";
 import { OccupancyChart } from "@/modules/dashboard/components/occupancy-chart";
 import { PipelineChart } from "@/modules/dashboard/components/pipeline-chart";
@@ -52,10 +53,6 @@ const WIDGETS = [
 type WidgetId = (typeof WIDGETS)[number]["id"];
 
 const STORAGE_KEY = "dashboard.hiddenWidgets";
-
-// Delta colors from the palette's chart-chrome table (dark surface).
-const DELTA_UP = "#0ca30c";
-const DELTA_DOWN = "#d03b3b";
 
 export function DashboardGrid({
   data,
@@ -94,48 +91,59 @@ export function DashboardGrid({
     title: string;
     value: string;
     hint?: string;
-    icon: React.ComponentType<{ className?: string }>;
+    icon: LucideIcon;
+    color: ColorKey;
+    trend?: number | null;
   }[] = [
     {
       title: "Revenue (this month)",
       value: formatMoney(kpis.revenueThisMonth, currency),
       icon: Wallet,
+      color: "green",
+      trend: kpis.growthPct,
     },
     {
       title: "Rent collected (this month)",
       value: formatMoney(kpis.rentCollectedThisMonth, currency),
       icon: Wallet,
+      color: "emerald",
     },
     {
       title: "Occupancy",
       value: kpis.occupancyPct !== null ? `${kpis.occupancyPct}%` : "—",
       hint: `${kpis.vacantUnits} vacant unit${kpis.vacantUnits === 1 ? "" : "s"}`,
       icon: Building,
+      color: "emerald",
     },
     {
       title: "Vacant units",
       value: String(kpis.vacantUnits),
       icon: DoorOpen,
+      color: "orange",
     },
     {
       title: "Expiring leases (90d)",
       value: String(kpis.expiringLeases),
       icon: AlarmClock,
+      color: "violet",
     },
     {
       title: "Open maintenance",
       value: String(kpis.openMaintenance),
       icon: Wrench,
+      color: "red",
     },
     {
       title: "Active leads",
       value: String(kpis.activeLeads),
       icon: Target,
+      color: "cyan",
     },
     {
       title: "Sales completed (YTD)",
       value: formatMoney(kpis.salesCompletedYtd, currency),
       icon: Trophy,
+      color: "amber",
     },
   ];
 
@@ -169,38 +177,19 @@ export function DashboardGrid({
       {show("kpis") && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {tiles.map((tile) => (
-            <Card key={tile.title}>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">
-                  {tile.title}
-                </CardTitle>
-                <tile.icon className="size-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-semibold">{tile.value}</div>
-                {tile.title === "Revenue (this month)" &&
-                kpis.growthPct !== null ? (
-                  <p
-                    className="flex items-center gap-1 text-xs font-medium"
-                    style={{
-                      color: kpis.growthPct >= 0 ? DELTA_UP : DELTA_DOWN,
-                    }}
-                  >
-                    {kpis.growthPct >= 0 ? (
-                      <TrendingUp className="size-3.5" />
-                    ) : (
-                      <TrendingDown className="size-3.5" />
-                    )}
-                    {kpis.growthPct >= 0 ? "+" : ""}
-                    {kpis.growthPct}% vs last month
-                  </p>
-                ) : (
-                  tile.hint && (
-                    <p className="text-xs text-muted-foreground">{tile.hint}</p>
-                  )
-                )}
-              </CardContent>
-            </Card>
+            <StatCard
+              key={tile.title}
+              icon={tile.icon}
+              label={tile.title}
+              value={tile.value}
+              hint={
+                tile.trend !== undefined
+                  ? "vs last month"
+                  : tile.hint
+              }
+              trend={tile.trend}
+              color={tile.color}
+            />
           ))}
         </div>
       )}

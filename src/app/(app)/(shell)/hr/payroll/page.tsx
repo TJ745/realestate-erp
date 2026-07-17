@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { Users } from "lucide-react";
 import { Suspense } from "react";
 
+import { EmptyState } from "@/components/ui/empty-state";
 import {
   Table,
   TableBody,
@@ -56,9 +58,11 @@ export default async function PayrollPage({
       </div>
 
       {rows.length === 0 ? (
-        <div className="rounded-md border border-dashed py-16 text-center text-sm text-muted-foreground">
-          No active employees — add them on the Employees tab.
-        </div>
+        <EmptyState
+          icon={Users}
+          title="No active employees"
+          description="Add them on the Employees tab."
+        />
       ) : (
         <div className="rounded-md border">
           <Table>

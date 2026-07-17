@@ -72,7 +72,7 @@ export function FloorsCard({
     <Card>
       <CardHeader className="flex flex-row items-center justify-between space-y-0">
         <CardTitle className="flex items-center gap-2 text-base">
-          <Layers className="size-4" />
+          <Layers className="size-4 text-emerald-400" />
           Floors ({floors.length})
         </CardTitle>
         {canUpdate && (

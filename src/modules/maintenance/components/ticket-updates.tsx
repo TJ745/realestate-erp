@@ -1,11 +1,12 @@
 "use client";
 
-import { MessageSquare, Zap } from "lucide-react";
+import { History, MessageSquare, Zap } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Textarea } from "@/components/ui/textarea";
 import { formatDateTime, timeAgo } from "@/lib/format";
 import { addTicketUpdate } from "@/modules/maintenance/actions";
@@ -59,16 +60,14 @@ export function TicketUpdates({
       )}
 
       {updates.length === 0 ? (
-        <p className="py-8 text-center text-sm text-muted-foreground">
-          No updates yet.
-        </p>
+        <EmptyState icon={History} title="No updates yet" className="py-8" />
       ) : (
         <ol className="space-y-3">
           {updates.map((update) => (
             <li key={update.id} className="flex gap-3">
-              <div className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full border">
+              <div className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full border bg-red-500/10 text-red-400">
                 {update.isSystem ? (
-                  <Zap className="size-3.5 text-muted-foreground" />
+                  <Zap className="size-3.5" />
                 ) : (
                   <MessageSquare className="size-3.5" />
                 )}

@@ -67,4 +67,8 @@ export type UnitRow = {
   ownerName: string | null;
   agentId: string | null;
   agentName: string | null;
+  isPublished: boolean;
+  publishedAt: string | null;
+  slug: string | null;
+  featured: boolean;
 };

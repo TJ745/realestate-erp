@@ -26,7 +26,10 @@ export const PERMISSION_CATALOG = {
 
   // Property management
   property: ["view", "create", "update", "delete", "export"],
-  unit: ["view", "create", "update", "delete"],
+  unit: ["view", "create", "update", "delete", "publish"],
+
+  // Public listing site inquiries
+  inquiry: ["view", "update"],
 
   // Sales & leasing
   sale: ["view", "create", "update", "delete", "approve", "export"],
@@ -130,6 +133,7 @@ export const ROLE_TEMPLATES: {
       "commission:view",
       ...all("document"),
       ...all("calendar"),
+      ...all("inquiry"),
       "automation:view",
       "ai_assistant:use",
     ],
@@ -152,6 +156,7 @@ export const ROLE_TEMPLATES: {
       ...all("document"),
       "calendar:view",
       "calendar:manage",
+      ...all("inquiry"),
       "ai_assistant:use",
     ],
   },
@@ -175,6 +180,7 @@ export const ROLE_TEMPLATES: {
       "document:upload",
       "calendar:view",
       "calendar:manage",
+      "inquiry:view",
       "ai_assistant:use",
     ],
   },
@@ -255,6 +261,7 @@ export const ROLE_TEMPLATES: {
       "document:upload",
       "calendar:view",
       "calendar:manage",
+      "inquiry:view",
       "ai_assistant:use",
     ],
   },

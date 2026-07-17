@@ -37,13 +37,17 @@ export function CompanySwitcher({
     if (companyId === activeCompanyId || switching) return;
     setSwitching(true);
     const result = await setActiveCompany({ companyId });
-    setSwitching(false);
     if (!result.ok) {
+      setSwitching(false);
       toast.error(result.error);
       return;
     }
-    router.push("/dashboard");
-    router.refresh();
+    // Switching companies changes nearly everything on screen (nav
+    // permissions, every tenant-scoped query). A client-side
+    // push+refresh can land on a cached router segment and silently
+    // show stale data until a manual reload — force a real navigation
+    // instead so the next paint is guaranteed fresh.
+    window.location.assign("/dashboard");
   }
 
   return (

@@ -20,6 +20,7 @@ const RESOURCE_LABELS: Record<PermissionResource, string> = {
   lead: "Leads",
   property: "Properties",
   unit: "Units",
+  inquiry: "Listing inquiries",
   sale: "Sales",
   lease: "Leases",
   tenant: "Tenants",

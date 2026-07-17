@@ -1,5 +1,6 @@
 "use client";
 
+import { Zap } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -88,11 +89,16 @@ export function RuleCard({
   return (
     <Card className={state.isEnabled ? "" : "opacity-80"}>
       <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0">
-        <div>
-          <CardTitle className="text-base">{meta.title}</CardTitle>
-          <CardDescription className="mt-1">
-            {meta.description}
-          </CardDescription>
+        <div className="flex items-start gap-3">
+          <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-pink-500/10">
+            <Zap className="size-4.5 text-pink-400" />
+          </div>
+          <div>
+            <CardTitle className="text-base">{meta.title}</CardTitle>
+            <CardDescription className="mt-1">
+              {meta.description}
+            </CardDescription>
+          </div>
         </div>
         <Switch
           checked={state.isEnabled}

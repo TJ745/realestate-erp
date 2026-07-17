@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { History } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/ui/empty-state";
 import {
   Table,
   TableBody,
@@ -65,12 +67,9 @@ export default async function AutomationPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Automation</h1>
-          <p className="text-sm text-muted-foreground">
-            Workflows that run themselves — toggle a rule, tune its settings.
-          </p>
-        </div>
+        <p className="text-sm text-muted-foreground">
+          Workflows that run themselves — toggle a rule, tune its settings.
+        </p>
         {canManage && <RunSweepButton />}
       </div>
 
@@ -83,9 +82,12 @@ export default async function AutomationPage() {
       <div className="space-y-3">
         <h2 className="text-base font-semibold">Recent runs</h2>
         {runs.length === 0 ? (
-          <p className="rounded-md border border-dashed py-10 text-center text-sm text-muted-foreground">
-            No automation activity yet — enable a rule above.
-          </p>
+          <EmptyState
+            icon={History}
+            title="No automation activity yet"
+            description="Enable a rule above."
+            className="py-10"
+          />
         ) : (
           <div className="rounded-md border">
             <Table>

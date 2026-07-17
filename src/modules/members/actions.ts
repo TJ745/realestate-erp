@@ -288,12 +288,14 @@ export const acceptInvitation = createUserAction({
         },
       },
     });
+    const isPortal = Boolean(invitation.contactId || invitation.vendorId);
+
     if (alreadyMember) {
       await prisma.invitation.update({
         where: { id: invitation.id },
         data: { status: "ACCEPTED" },
       });
-      return { companyName: invitation.company.name };
+      return { companyName: invitation.company.name, isPortal };
     }
 
     await prisma.$transaction(async (tx) => {
@@ -303,6 +305,9 @@ export const acceptInvitation = createUserAction({
           companyId: invitation.companyId,
           branchId: invitation.branchId,
           roleId: invitation.roleId,
+          // Portal invitations link the login to its contact/vendor record.
+          contactId: invitation.contactId,
+          vendorId: invitation.vendorId,
         },
       });
       await tx.invitation.update({
@@ -322,6 +327,6 @@ export const acceptInvitation = createUserAction({
       entityType: "Membership",
       after: { email: ctx.user.email, role: invitation.role.name },
     });
-    return { companyName: invitation.company.name };
+    return { companyName: invitation.company.name, isPortal };
   },
 });

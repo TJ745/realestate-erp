@@ -1,6 +1,6 @@
-"use client";
+﻿"use client";
 
-import { MoreHorizontal, Pencil, Star, Trash2 } from "lucide-react";
+import { MoreHorizontal, Pencil, Star, Trash2, UserPlus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -33,6 +33,7 @@ import {
 } from "@/components/ui/table";
 import { deleteVendor } from "@/modules/maintenance/vendor-actions";
 import { VendorDialog } from "@/modules/maintenance/components/vendor-dialog";
+import { invitePortalUser } from "@/modules/members/portal-actions";
 import type { VendorRow } from "@/modules/maintenance/types";
 
 function enumLabel(value: string): string {
@@ -46,14 +47,32 @@ export function VendorsTable({
   vendors,
   canUpdate,
   canDelete,
+  canInvite,
 }: {
   vendors: VendorRow[];
   canUpdate: boolean;
   canDelete: boolean;
+  canInvite: boolean;
 }) {
   const router = useRouter();
   const [deleting, setDeleting] = useState<VendorRow | null>(null);
   const [busy, setBusy] = useState(false);
+
+  async function handlePortalInvite(vendor: VendorRow) {
+    const result = await invitePortalUser({
+      kind: "VENDOR",
+      vendorId: vendor.id,
+    });
+    if (!result.ok) {
+      toast.error(result.error);
+      return;
+    }
+    toast.success(
+      result.data.emailSent
+        ? `Portal invitation emailed to ${vendor.name}.`
+        : "Portal invitation created — email delivery isn't configured.",
+    );
+  }
 
   async function confirmDelete() {
     if (!deleting) return;
@@ -80,7 +99,7 @@ export function VendorsTable({
             <TableHead className="text-right">Jobs</TableHead>
             <TableHead>Rating</TableHead>
             <TableHead>Status</TableHead>
-            {(canUpdate || canDelete) && <TableHead className="w-12" />}
+            {(canUpdate || canDelete || canInvite) && <TableHead className="w-12" />}
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -132,7 +151,7 @@ export function VendorsTable({
                   {vendor.status === "ACTIVE" ? "Active" : "Inactive"}
                 </Badge>
               </TableCell>
-              {(canUpdate || canDelete) && (
+              {(canUpdate || canDelete || canInvite) && (
                 <TableCell>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -155,6 +174,16 @@ export function VendorsTable({
                           }
                         />
                       )}
+                      {canInvite &&
+                        vendor.email &&
+                        vendor.status === "ACTIVE" && (
+                          <DropdownMenuItem
+                            onSelect={() => handlePortalInvite(vendor)}
+                          >
+                            <UserPlus className="size-4" />
+                            Invite to portal
+                          </DropdownMenuItem>
+                        )}
                       {canDelete && vendor.jobCount === 0 && (
                         <DropdownMenuItem
                           variant="destructive"

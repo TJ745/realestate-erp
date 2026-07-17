@@ -17,6 +17,7 @@ import { formatDate } from "@/lib/format";
 import { ActivityTimeline } from "@/modules/crm/components/activity-timeline";
 import { ArchiveContactButton } from "@/modules/crm/components/archive-contact-button";
 import { ContactDialog } from "@/modules/crm/components/contact-dialog";
+import { InvitePortalButton } from "@/modules/members/components/invite-portal-button";
 import type {
   ActivityDto,
   ContactDetailDto,
@@ -24,6 +25,10 @@ import type {
 } from "@/modules/crm/types";
 
 export const metadata: Metadata = { title: "Contact" };
+
+function initials(firstName: string, lastName: string): string {
+  return `${firstName[0] ?? ""}${lastName[0] ?? ""}`.toUpperCase();
+}
 
 const STAGE_LABELS: Record<string, string> = {
   NEW: "New",
@@ -122,29 +127,45 @@ export default async function ContactDetailPage({
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight">
-              {contact.firstName} {contact.lastName}
-            </h1>
-            {contact.status === "ARCHIVED" && (
-              <Badge variant="outline">Archived</Badge>
-            )}
+        <div className="flex items-start gap-3">
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-cyan-500/10 text-sm font-semibold text-cyan-400">
+            {initials(contact.firstName, contact.lastName)}
           </div>
-          <div className="mt-1 flex flex-wrap gap-1">
-            {contact.types.map((t) => (
-              <Badge key={t} variant="secondary">
-                {t.charAt(0) + t.slice(1).toLowerCase()}
-              </Badge>
-            ))}
-            {contact.tags.map((tag) => (
-              <Badge key={tag} variant="outline">
-                {tag}
-              </Badge>
-            ))}
+          <div>
+            <div className="flex items-center gap-2">
+              <h1 className="text-2xl font-semibold tracking-tight">
+                {contact.firstName} {contact.lastName}
+              </h1>
+              {contact.status === "ARCHIVED" && (
+                <Badge variant="outline">Archived</Badge>
+              )}
+            </div>
+            <div className="mt-1 flex flex-wrap gap-1">
+              {contact.types.map((t) => (
+                <Badge key={t} variant="secondary">
+                  {t.charAt(0) + t.slice(1).toLowerCase()}
+                </Badge>
+              ))}
+              {contact.tags.map((tag) => (
+                <Badge key={tag} variant="outline">
+                  {tag}
+                </Badge>
+              ))}
+            </div>
           </div>
         </div>
         <div className="flex gap-2">
+          {hasPermission(ctx, "member:invite") &&
+            contact.email &&
+            contact.status === "ACTIVE" && (
+              <InvitePortalButton
+                contactId={contact.id}
+                canOwner={contact.types.some((t) =>
+                  ["LANDLORD", "INVESTOR", "CORPORATE"].includes(t),
+                )}
+                canTenant={contact.types.includes("TENANT")}
+              />
+            )}
           {hasPermission(ctx, "contact:delete") && (
             <ArchiveContactButton
               contactId={contact.id}

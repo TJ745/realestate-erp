@@ -1,6 +1,15 @@
 "use client";
 
-import { DoorOpen, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
+import {
+  DoorOpen,
+  ImagePlus,
+  MoreHorizontal,
+  Pencil,
+  Plus,
+  Star,
+  Trash2,
+  Upload,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -17,6 +26,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -40,12 +50,19 @@ import {
 } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { formatMoney } from "@/lib/format";
-import { deleteUnit, setUnitStatus } from "@/modules/properties/actions";
+import {
+  deleteUnit,
+  publishUnit,
+  setUnitFeatured,
+  setUnitStatus,
+  unpublishUnit,
+} from "@/modules/properties/actions";
 import {
   UNIT_STATUSES,
   type UnitStatusValue,
 } from "@/modules/properties/schemas";
 import { UnitDialog } from "@/modules/properties/components/unit-dialog";
+import { UnitPhotosDialog } from "@/modules/properties/components/unit-photos-dialog";
 import type { FloorDto, UnitRow } from "@/modules/properties/types";
 
 const STATUS_STYLES: Record<UnitStatusValue, string> = {
@@ -71,27 +88,62 @@ export function UnitsTable({
   floors,
   owners,
   agents,
+  photosByUnit,
   currency,
   canCreate,
   canUpdate,
   canDelete,
+  canPublish,
+  canUpload,
 }: {
   buildingId: string;
   units: UnitRow[];
   floors: FloorDto[];
   owners: Option[];
   agents: Option[];
+  photosByUnit: Record<string, { id: string; url: string; name: string }[]>;
   currency: string;
   canCreate: boolean;
   canUpdate: boolean;
   canDelete: boolean;
+  canPublish: boolean;
+  canUpload: boolean;
 }) {
   const router = useRouter();
   const [deleting, setDeleting] = useState<UnitRow | null>(null);
   const [busy, setBusy] = useState(false);
+  const [publishBusyId, setPublishBusyId] = useState<string | null>(null);
 
   async function handleStatus(unit: UnitRow, status: UnitStatusValue) {
     const result = await setUnitStatus({ id: unit.id, status });
+    if (!result.ok) {
+      toast.error(result.error);
+      return;
+    }
+    router.refresh();
+  }
+
+  async function handlePublishToggle(unit: UnitRow) {
+    setPublishBusyId(unit.id);
+    const result = unit.isPublished
+      ? await unpublishUnit({ id: unit.id })
+      : await publishUnit({ id: unit.id });
+    setPublishBusyId(null);
+    if (!result.ok) {
+      toast.error(result.error);
+      return;
+    }
+    toast.success(unit.isPublished ? "Unpublished." : "Published to website.");
+    router.refresh();
+  }
+
+  async function handleFeaturedToggle(unit: UnitRow) {
+    setPublishBusyId(unit.id);
+    const result = await setUnitFeatured({
+      id: unit.id,
+      featured: !unit.featured,
+    });
+    setPublishBusyId(null);
     if (!result.ok) {
       toast.error(result.error);
       return;
@@ -117,7 +169,7 @@ export function UnitsTable({
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <h2 className="flex items-center gap-2 text-base font-semibold">
-          <DoorOpen className="size-4" />
+          <DoorOpen className="size-4 text-emerald-400" />
           Units ({units.length})
         </h2>
         {canCreate && (
@@ -137,12 +189,12 @@ export function UnitsTable({
       </div>
 
       {units.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 rounded-md border border-dashed py-12 text-center">
-          <DoorOpen className="size-8 text-muted-foreground" />
-          <p className="text-sm text-muted-foreground">
-            No units yet. Add the first one.
-          </p>
-        </div>
+        <EmptyState
+          icon={DoorOpen}
+          title="No units yet"
+          description="Add the first one."
+          className="py-12"
+        />
       ) : (
         <div className="rounded-md border">
           <Table>
@@ -155,14 +207,29 @@ export function UnitsTable({
                 <TableHead>Size</TableHead>
                 <TableHead>Pricing</TableHead>
                 <TableHead>Status</TableHead>
-                {(canUpdate || canDelete) && <TableHead className="w-12" />}
+                {(canUpdate || canDelete || canPublish || canUpload) && (
+                  <TableHead className="w-12" />
+                )}
               </TableRow>
             </TableHeader>
             <TableBody>
               {units.map((unit) => (
                 <TableRow key={unit.id}>
                   <TableCell className="font-medium">
-                    {unit.unitNumber}
+                    <div className="flex items-center gap-1.5">
+                      {unit.unitNumber}
+                      {unit.isPublished && (
+                        <Badge
+                          variant="outline"
+                          className="text-emerald-400 border-emerald-400/40"
+                        >
+                          Live
+                        </Badge>
+                      )}
+                      {unit.featured && (
+                        <Star className="size-3.5 fill-amber-400 text-amber-400" />
+                      )}
+                    </div>
                     {unit.agentName && (
                       <p className="text-xs text-muted-foreground">
                         {unit.agentName}
@@ -230,7 +297,7 @@ export function UnitsTable({
                       </Badge>
                     )}
                   </TableCell>
-                  {(canUpdate || canDelete) && (
+                  {(canUpdate || canDelete || canPublish || canUpload) && (
                     <TableCell>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
@@ -238,6 +305,7 @@ export function UnitsTable({
                             variant="ghost"
                             size="icon"
                             className="size-8"
+                            disabled={publishBusyId === unit.id}
                           >
                             <MoreHorizontal className="size-4" />
                             <span className="sr-only">Unit actions</span>
@@ -260,6 +328,43 @@ export function UnitsTable({
                                 </DropdownMenuItem>
                               }
                             />
+                          )}
+                          {canUpload && (
+                            <UnitPhotosDialog
+                              unitId={unit.id}
+                              unitNumber={unit.unitNumber}
+                              photos={photosByUnit[unit.id] ?? []}
+                              canUpload={canUpload}
+                              canDelete={canDelete}
+                              trigger={
+                                <DropdownMenuItem
+                                  onSelect={(e) => e.preventDefault()}
+                                >
+                                  <ImagePlus className="size-4" />
+                                  Manage photos
+                                </DropdownMenuItem>
+                              }
+                            />
+                          )}
+                          {canPublish && (
+                            <DropdownMenuItem
+                              onSelect={() => handlePublishToggle(unit)}
+                            >
+                              <Upload className="size-4" />
+                              {unit.isPublished
+                                ? "Unpublish"
+                                : "Publish to website"}
+                            </DropdownMenuItem>
+                          )}
+                          {canPublish && unit.isPublished && (
+                            <DropdownMenuItem
+                              onSelect={() => handleFeaturedToggle(unit)}
+                            >
+                              <Star className="size-4" />
+                              {unit.featured
+                                ? "Remove from featured"
+                                : "Mark as featured"}
+                            </DropdownMenuItem>
                           )}
                           {canDelete && (
                             <DropdownMenuItem

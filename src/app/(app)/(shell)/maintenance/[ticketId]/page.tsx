@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowLeft, Pencil } from "lucide-react";
+import { ArrowLeft, Pencil, Wrench } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -17,6 +17,7 @@ import { formatDate, formatMoney } from "@/lib/format";
 import { TicketDialog } from "@/modules/maintenance/components/ticket-dialog";
 import { TicketUpdates } from "@/modules/maintenance/components/ticket-updates";
 import { TicketWorkflow } from "@/modules/maintenance/components/ticket-workflow";
+import { TICKET_STATUS_STYLES } from "@/modules/maintenance/status-styles";
 import type {
   BuildingOption,
   TenantPickerOption,
@@ -28,18 +29,6 @@ import type {
 } from "@/modules/maintenance/types";
 
 export const metadata: Metadata = { title: "Maintenance ticket" };
-
-const STATUS_STYLES: Record<string, string> = {
-  REQUESTED: "border-sky-400/40 text-sky-400",
-  APPROVED: "border-violet-400/40 text-violet-400",
-  ASSIGNED: "border-amber-400/40 text-amber-400",
-  IN_PROGRESS: "border-orange-400/40 text-orange-400",
-  COMPLETED: "border-emerald-400/40 text-emerald-400",
-  INVOICED: "border-emerald-400/40 text-emerald-400",
-  CLOSED: "text-muted-foreground",
-  REJECTED: "text-muted-foreground",
-  CANCELLED: "text-muted-foreground",
-};
 
 function enumLabel(value: string): string {
   return value
@@ -227,10 +216,16 @@ export default async function TicketDetailPage({
             Maintenance
           </Link>
           <div className="flex items-center gap-2">
+            <div className="flex size-9 items-center justify-center rounded-lg bg-red-500/10">
+              <Wrench className="size-4.5 text-red-400" />
+            </div>
             <h1 className="text-2xl font-semibold tracking-tight">
               {ticket.ticketNumber}
             </h1>
-            <Badge variant="outline" className={STATUS_STYLES[ticket.status]}>
+            <Badge
+              variant="outline"
+              className={TICKET_STATUS_STYLES[ticket.status]}
+            >
               {enumLabel(ticket.status)}
             </Badge>
           </div>

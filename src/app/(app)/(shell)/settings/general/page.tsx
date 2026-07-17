@@ -13,6 +13,7 @@ export default async function GeneralSettingsPage() {
     where: { id: membership.companyId },
     select: {
       name: true,
+      logo: true,
       email: true,
       phone: true,
       website: true,

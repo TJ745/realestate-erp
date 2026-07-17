@@ -3,6 +3,7 @@ import { FolderOpen, Plus, TriangleAlert } from "lucide-react";
 import { Suspense } from "react";
 
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { hasPermission, requirePermission } from "@/lib/auth/session";
 import { prisma } from "@/lib/db";
 import { env } from "@/lib/env";
@@ -166,13 +167,20 @@ export default async function DocumentsPage({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Documents</h1>
-          <p className="text-sm text-muted-foreground">
-            Contracts, IDs, deeds, cheques, and licenses
-            {expiringCount > 0 &&
-              ` · ${expiringCount} expiring within ${EXPIRY_SOON_DAYS} days`}
-          </p>
+        <div className="flex items-center gap-3">
+          <div className="flex size-10 items-center justify-center rounded-lg bg-slate-500/10">
+            <FolderOpen className="size-5 text-slate-400" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight">
+              Documents
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              Contracts, IDs, deeds, cheques, and licenses
+              {expiringCount > 0 &&
+                ` · ${expiringCount} expiring within ${EXPIRY_SOON_DAYS} days`}
+            </p>
+          </div>
         </div>
         {canUpload && uploadsEnabled && (
           <DocumentDialog
@@ -204,17 +212,15 @@ export default async function DocumentsPage({
       </Suspense>
 
       {rows.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-md border border-dashed py-16 text-center">
-          <FolderOpen className="size-8 text-muted-foreground" />
-          <div>
-            <p className="font-medium">No documents found</p>
-            <p className="text-sm text-muted-foreground">
-              {q || category || expiry
-                ? "Try adjusting your search or filters."
-                : "Upload contracts, IDs, title deeds, cheques, and licenses."}
-            </p>
-          </div>
-        </div>
+        <EmptyState
+          icon={FolderOpen}
+          title="No documents found"
+          description={
+            q || category || expiry
+              ? "Try adjusting your search or filters."
+              : "Upload contracts, IDs, title deeds, cheques, and licenses."
+          }
+        />
       ) : (
         <DocumentsTable
           documents={rows}

@@ -39,12 +39,14 @@ function CommandDialog({
   children,
   className,
   showCloseButton = false,
+  commandProps,
   ...props
 }: React.ComponentProps<typeof Dialog> & {
   title?: string
   description?: string
   className?: string
   showCloseButton?: boolean
+  commandProps?: React.ComponentProps<typeof Command>
 }) {
   return (
     <Dialog {...props}>
@@ -59,7 +61,15 @@ function CommandDialog({
         )}
         showCloseButton={showCloseButton}
       >
-        {children}
+        <Command
+          {...commandProps}
+          className={cn(
+            "**:[[cmdk-group-heading]]:px-2 **:[[cmdk-group-heading]]:text-muted-foreground",
+            commandProps?.className
+          )}
+        >
+          {children}
+        </Command>
       </DialogContent>
     </Dialog>
   )
