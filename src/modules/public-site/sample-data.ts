@@ -1,20 +1,3 @@
-/**
- * Placeholder decorative content for the marketing site — hero/service/about
- * photography and the static team/testimonials copy. Sections driven by real
- * platform data (properties, categories, agents, locations) do NOT fall back
- * to sample rows here — they show an "Not available" empty state instead
- * when there's nothing real to display yet (see each section component).
- *
- * Images are seeded placeholder services (not Housa's assets, not real
- * listing photos): Lorem Picsum for property/building photography, Pravatar
- * for people. Both are standard, free, license-safe dev placeholders —
- * seeded so the same card always renders the same image.
- */
-
-function picsum(seed: string, w: number, h: number): string {
-  return `https://picsum.photos/seed/${seed}/${w}/${h}`;
-}
-
 function pravatar(seed: string): string {
   return `https://i.pravatar.cc/300?u=${seed}`;
 }
@@ -41,18 +24,11 @@ export const SAMPLE_SERVICE_IMAGES: Record<string, string> = {
   list: "/images/service/agency.jpg",
 };
 
-/**
- * One placeholder photo per "Why choose us" reason, swapped in when its
- * card is clicked. Picsum has no keyword/content search, so these are just
- * visually distinct placeholders (not actual photos of agents/listings/etc)
- * — swap each for a real, relevant photo later, same as every other
- * placeholder image in this file.
- */
 export const SAMPLE_WHY_CHOOSE_IMAGES: string[] = [
-  picsum("erp-why-choose-agents", 900, 900),
-  picsum("erp-why-choose-listings", 900, 900),
-  picsum("erp-why-choose-tailored", 900, 900),
-  picsum("erp-why-choose-trust", 900, 900),
+  "/images/why/1.jpg",
+  "/images/why/2.jpg",
+  "/images/why/3.jpg",
+  "/images/why/4.png",
 ];
 
 export const SAMPLE_ABOUT_IMAGES: [string, string] = [
@@ -66,7 +42,7 @@ export const SAMPLE_TEAM: { name: string; role: string; image: string }[] = [
   {
     name: "Talha Jamil",
     role: "Founder & Full-stack Developer",
-    image: pravatar("erp-team-1"),
+    image: "/images/avatar/sample.jpg",
   },
 ];
 
@@ -83,7 +59,7 @@ export const SAMPLE_TESTIMONIALS: {
     name: "Amina R.",
     role: "Branch Manager, property agency",
     avatar: pravatar("erp-testimonial-1"),
-    photo: picsum("erp-testimonial-1", 800, 900),
+    photo: "/images/testimonials/1.jpg",
   },
   {
     quote:
@@ -91,7 +67,7 @@ export const SAMPLE_TESTIMONIALS: {
     name: "Farid S.",
     role: "Property Manager",
     avatar: pravatar("erp-testimonial-2"),
-    photo: picsum("erp-testimonial-2", 800, 900),
+    photo: "/images/testimonials/2.jpg",
   },
   {
     quote:
@@ -99,6 +75,6 @@ export const SAMPLE_TESTIMONIALS: {
     name: "Layla K.",
     role: "Company Owner",
     avatar: pravatar("erp-testimonial-3"),
-    photo: picsum("erp-testimonial-3", 800, 900),
+    photo: "/images/testimonials/3.jpg",
   },
 ];

@@ -8,12 +8,12 @@ import { CtaSection } from "@/components/marketing/cta-section";
 import { FaqSection } from "@/components/marketing/faq-section";
 import { FeaturedPropertiesSection } from "@/components/marketing/featured-properties-section";
 import { HeroSection } from "@/components/marketing/hero-section";
-import { LocationShowcaseSection } from "@/components/marketing/location-showcase-section";
+// import { LocationShowcaseSection } from "@/components/marketing/location-showcase-section";
 import { PlatformFeaturesSection } from "@/components/marketing/platform-features-section";
-import { PropertyCategoriesSection } from "@/components/marketing/property-categories-section";
-import { RecommendedPropertiesSection } from "@/components/marketing/recommended-properties-section";
+// import { PropertyCategoriesSection } from "@/components/marketing/property-categories-section";
+// import { RecommendedPropertiesSection } from "@/components/marketing/recommended-properties-section";
 import { ServicesSection } from "@/components/marketing/services-section";
-import { TeamSection } from "@/components/marketing/team-section";
+// import { TeamSection } from "@/components/marketing/team-section";
 import { TestimonialsSection } from "@/components/marketing/testimonials-section";
 import { TopAgentsSection } from "@/components/marketing/top-agents-section";
 import { WhyChooseUsSection } from "@/components/marketing/why-choose-us-section";
@@ -37,12 +37,12 @@ export default async function MarketingHomePage() {
       <AboutSection />
       <FeaturedPropertiesSection properties={featured} />
       <WhyChooseUsSection />
-      <PropertyCategoriesSection />
-      <RecommendedPropertiesSection excludeIds={featured.map((p) => p.id)} />
+      {/* <PropertyCategoriesSection /> */}
+      {/* <RecommendedPropertiesSection excludeIds={featured.map((p) => p.id)} /> */}
       <TopAgentsSection />
-      <TeamSection />
+      {/* <TeamSection /> */}
       <TestimonialsSection />
-      <LocationShowcaseSection />
+      {/* <LocationShowcaseSection /> */}
       <PlatformFeaturesSection />
       <FaqSection />
       <CtaSection />

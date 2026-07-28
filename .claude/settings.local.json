@@ -129,7 +129,9 @@
       "Bash(taskkill //PID 20656 //F)",
       "Bash(curl -s http://localhost:4800/ -o C:/Users/talha/AppData/Local/Temp/claude/d--Data-portfolio-projects-16-realestate-erp/9a9b5fb0-cd55-4c89-a586-7a6905d152b0/scratchpad/home2.html)",
       "Bash(curl -s http://localhost:4800/ -o C:/Users/talha/AppData/Local/Temp/claude/d--Data-portfolio-projects-16-realestate-erp/9a9b5fb0-cd55-4c89-a586-7a6905d152b0/scratchpad/home3.html)",
-      "Bash(taskkill //PID 12528 //F)"
+      "Bash(taskkill //PID 12528 //F)",
+      "Bash(taskkill //PID 21076 //F)",
+      "Bash(rm -f scripts/tmp-hero-check.mjs scripts/tmp-hero-check.png)"
     ],
     "additionalDirectories": [
       "d:\\Data\\portfolio-projects\\16-realestate-erp\\src\\app\\(marketing)\\pproperties",

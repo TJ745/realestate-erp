@@ -4,26 +4,21 @@ import Image from "next/image";
 import { HeroBackgroundCarousel } from "@/components/marketing/hero-background-carousel";
 import { HeroSearchForm } from "@/components/marketing/hero-search-form";
 import { Reveal } from "@/components/marketing/reveal";
-import {
-  getFeaturedProperties,
-  getPlatformStats,
-} from "@/modules/public-site/queries";
+import { getPlatformStats } from "@/modules/public-site/queries";
 import {
   SAMPLE_AVATAR_STACK,
   SAMPLE_HERO_IMAGES,
 } from "@/modules/public-site/sample-data";
 
 export async function HeroSection() {
-  const [featured, platformStats] = await Promise.all([
-    getFeaturedProperties(5),
-    getPlatformStats(),
-  ]);
-  const { companies, managedUnits, publishedUnits, cityCount } = platformStats;
+  const { companies, managedUnits, publishedUnits, cityCount } =
+    await getPlatformStats();
 
-  const realImages = featured
-    .map((p) => p.coverImage)
-    .filter((src): src is string => Boolean(src));
-  const images = realImages.length > 0 ? realImages : SAMPLE_HERO_IMAGES;
+  // Unlike every other section on this site, the hero background is always
+  // the curated sample photography (never real published-unit photos) —
+  // an explicit choice so the hero reliably shows a full 5-photo crossfade
+  // instead of a single real photo repeating once one unit has an image.
+  const images = SAMPLE_HERO_IMAGES;
 
   const stats = [
     { icon: Building2, value: companies, label: "Agencies on the platform" },
