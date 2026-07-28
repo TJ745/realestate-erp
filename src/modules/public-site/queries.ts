@@ -145,10 +145,15 @@ export async function getPublishedProperties(
 export async function getFeaturedProperties(
   limit = 6,
 ): Promise<PublicPropertyCard[]> {
+  // Featured units surface first when any exist, but this is used for the
+  // homepage's "latest properties" showcase (and hero background photos),
+  // so it must not be limited to only featured:true — otherwise a company
+  // that publishes real units without ever toggling "Featured" would never
+  // see their own listings there.
   const rows = await prisma.unit.findMany({
-    where: { isPublished: true, featured: true },
+    where: { isPublished: true },
     select: cardSelect,
-    orderBy: { publishedAt: "desc" },
+    orderBy: [{ featured: "desc" }, { publishedAt: "desc" }],
     take: limit,
   });
   const photos = await photoInfo(rows.map((r) => r.id));

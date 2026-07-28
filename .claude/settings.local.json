@@ -116,7 +116,15 @@
       "Bash(rm -f scripts/tmp-marketing-audit.mjs scripts/tmp-audit-*.png scripts/tmp-about-check.mjs scripts/tmp-about-check.png scripts/tmp-features-check.mjs scripts/tmp-features-top.png)",
       "Bash(git remote *)",
       "Bash(git branch *)",
-      "Bash(git add *)"
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)",
+      "Bash(git push *)",
+      "Bash(curl -s http://localhost:4800/)",
+      "Bash(curl -s http://localhost:4800/ -o /tmp/home.html)",
+      "Bash(node -e ' *)",
+      "Bash(rm -f /tmp/home.html)",
+      "Bash(curl -s http://localhost:4800/ -o C:/Users/talha/AppData/Local/Temp/claude/d--Data-portfolio-projects-16-realestate-erp/9a9b5fb0-cd55-4c89-a586-7a6905d152b0/scratchpad/home.html)",
+      "Bash(taskkill //PID 16460 //F)"
     ],
     "additionalDirectories": [
       "d:\\Data\\portfolio-projects\\16-realestate-erp\\src\\app\\(marketing)\\pproperties",

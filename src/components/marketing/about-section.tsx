@@ -9,11 +9,20 @@ import { SAMPLE_ABOUT_IMAGES } from "@/modules/public-site/sample-data";
 function RotatingBadge() {
   return (
     <div className="relative flex size-28 shrink-0 items-center justify-center">
-      <svg viewBox="0 0 200 200" className="absolute inset-0 size-full animate-[spin_18s_linear_infinite]">
+      <svg
+        viewBox="0 0 200 200"
+        className="absolute inset-0 size-full animate-[spin_18s_linear_infinite]"
+      >
         <defs>
-          <path id="about-badge-path" d="M 100,100 m -82,0 a 82,82 0 1,1 164,0 a 82,82 0 1,1 -164,0" />
+          <path
+            id="about-badge-path"
+            d="M 100,100 m -82,0 a 82,82 0 1,1 164,0 a 82,82 0 1,1 -164,0"
+          />
         </defs>
-        <text className="fill-primary text-[13px] font-semibold" style={{ letterSpacing: "2px" }}>
+        <text
+          className="fill-primary text-[13px] font-semibold"
+          style={{ letterSpacing: "2px" }}
+        >
           <textPath href="#about-badge-path" startOffset="0%">
             ESTATE ERP • REAL ESTATE, RUN RIGHT •
           </textPath>
@@ -44,7 +53,7 @@ export function AboutSection() {
                 alt=""
                 fill
                 sizes="(max-width: 1024px) 50vw, 33vw"
-                className="object-cover"
+                className="object-fill"
               />
             </div>
           </Reveal>
@@ -57,7 +66,7 @@ export function AboutSection() {
               alt=""
               fill
               sizes="(max-width: 1024px) 50vw, 33vw"
-              className="object-cover"
+              className="object-fill"
             />
           </div>
         </Reveal>
@@ -70,10 +79,10 @@ export function AboutSection() {
             <p className="text-muted-foreground">
               Estate ERP started from a simple frustration: real estate teams
               were stitching together a CRM, a spreadsheet for leases, and a
-              separate listings site just to run day-to-day operations. We
-              built the alternative — CRM, leasing, sales, maintenance, and
-              accounting in one system, with a public listing site that
-              publishes straight from your own data.
+              separate listings site just to run day-to-day operations. We built
+              the alternative — CRM, leasing, sales, maintenance, and accounting
+              in one system, with a public listing site that publishes straight
+              from your own data.
             </p>
           </Reveal>
           <Reveal delay={240}>

@@ -1,12 +1,15 @@
 import Link from "next/link";
 
 import { Reveal } from "@/components/marketing/reveal";
-import { getFeaturedProperties } from "@/modules/public-site/queries";
 import { PropertyCarousel } from "@/modules/public-site/components/property-carousel";
 import { SAMPLE_PROPERTIES } from "@/modules/public-site/sample-data";
+import type { PublicPropertyCard } from "@/modules/public-site/types";
 
-export async function FeaturedPropertiesSection() {
-  const real = await getFeaturedProperties(8);
+export function FeaturedPropertiesSection({
+  properties: real,
+}: {
+  properties: PublicPropertyCard[];
+}) {
   const properties = real.length > 0 ? real : SAMPLE_PROPERTIES;
 
   return (

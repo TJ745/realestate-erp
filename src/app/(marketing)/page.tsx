@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { getSession } from "@/lib/auth/session";
+import { getFeaturedProperties } from "@/modules/public-site/queries";
 import { AboutSection } from "@/components/marketing/about-section";
 import { CtaSection } from "@/components/marketing/cta-section";
 import { FaqSection } from "@/components/marketing/faq-section";
@@ -27,15 +28,17 @@ export default async function MarketingHomePage() {
   const session = await getSession();
   if (session) redirect("/dashboard");
 
+  const featured = await getFeaturedProperties(8);
+
   return (
     <>
       <HeroSection />
       <ServicesSection />
       <AboutSection />
-      <FeaturedPropertiesSection />
+      <FeaturedPropertiesSection properties={featured} />
       <WhyChooseUsSection />
       <PropertyCategoriesSection />
-      <RecommendedPropertiesSection />
+      <RecommendedPropertiesSection excludeIds={featured.map((p) => p.id)} />
       <TopAgentsSection />
       <TeamSection />
       <TestimonialsSection />
