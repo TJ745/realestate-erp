@@ -4,6 +4,7 @@ import { nextCookies } from "better-auth/next-js";
 
 import { prisma } from "@/lib/db";
 import { env } from "@/lib/env";
+import { sendPasswordResetEmail } from "@/lib/mailer";
 
 export const auth = betterAuth({
   appName: "Real Estate ERP",
@@ -16,6 +17,9 @@ export const auth = betterAuth({
     maxPasswordLength: 128,
     autoSignIn: true,
     revokeSessionsOnPasswordReset: true,
+    sendResetPassword: async ({ user, url }) => {
+      await sendPasswordResetEmail({ to: user.email, resetUrl: url });
+    },
   },
   user: {
     additionalFields: {

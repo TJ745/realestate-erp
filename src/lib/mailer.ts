@@ -41,6 +41,34 @@ export async function sendMail(input: MailInput): Promise<boolean> {
   }
 }
 
+export async function sendPasswordResetEmail(input: {
+  to: string;
+  resetUrl: string;
+}): Promise<boolean> {
+  const subject = "Reset your password";
+  const text = [
+    `We received a request to reset your Estate ERP password.`,
+    ``,
+    `Reset your password: ${input.resetUrl}`,
+    ``,
+    `This link expires in 1 hour. If you didn't request this, you can ignore this email.`,
+  ].join("\n");
+  const html = `
+    <div style="font-family:system-ui,sans-serif;max-width:480px;margin:0 auto">
+      <h2 style="margin-bottom:8px">Reset your password</h2>
+      <p style="color:#555">We received a request to reset your Estate ERP password.</p>
+      <p style="margin:24px 0">
+        <a href="${input.resetUrl}"
+           style="background:#111;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none">
+          Reset password
+        </a>
+      </p>
+      <p style="color:#888;font-size:13px">This link expires in 1 hour.
+        If you didn't request this, you can ignore this email.</p>
+    </div>`;
+  return sendMail({ to: input.to, subject, html, text });
+}
+
 export async function sendInvitationEmail(input: {
   to: string;
   companyName: string;

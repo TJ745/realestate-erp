@@ -6,6 +6,7 @@ const AUTH_PAGES = new Set(["/sign-in", "/sign-up"]);
 const PUBLIC_PREFIXES = [
   "/accept-invitation",
   "/forgot-password",
+  "/reset-password",
   "/features",
   "/pricing",
   "/about",
