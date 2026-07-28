@@ -1,15 +1,16 @@
+import { Home } from "lucide-react";
+
+import { EmptyState } from "@/components/ui/empty-state";
 import { Reveal } from "@/components/marketing/reveal";
 import { getRecentProperties } from "@/modules/public-site/queries";
 import { PropertyCarousel } from "@/modules/public-site/components/property-carousel";
-import { SAMPLE_PROPERTIES } from "@/modules/public-site/sample-data";
 
 export async function RecommendedPropertiesSection({
   excludeIds = [],
 }: {
   excludeIds?: string[];
 }) {
-  const real = await getRecentProperties(8, excludeIds);
-  const properties = real.length > 0 ? real : [...SAMPLE_PROPERTIES].reverse();
+  const properties = await getRecentProperties(8, excludeIds);
 
   return (
     <section className="border-t border-border/60 bg-muted/20">
@@ -24,7 +25,15 @@ export async function RecommendedPropertiesSection({
         </Reveal>
         <Reveal delay={80}>
           <div className="mt-8">
-            <PropertyCarousel properties={properties} />
+            {properties.length > 0 ? (
+              <PropertyCarousel properties={properties} />
+            ) : (
+              <EmptyState
+                icon={Home}
+                title="Not available"
+                description="Please add a property and publish it to show it here."
+              />
+            )}
           </div>
         </Reveal>
       </div>

@@ -49,11 +49,11 @@ export default async function AboutPage() {
         <Reveal delay={100}>
           <p className="text-muted-foreground">
             Most real estate agencies run on a patchwork of tools: a CRM for
-            leads, a spreadsheet for leases, a separate accounting package,
-            and a third-party listings site that never quite matches what's
+            leads, a spreadsheet for leases, a separate accounting package, and
+            a third-party listings site that never quite matches what&apos;s
             actually in inventory. Estate ERP exists to close that gap — one
-            platform that covers the entire operation, from the first lead
-            to the signed lease to the published listing.
+            platform that covers the entire operation, from the first lead to
+            the signed lease to the published listing.
           </p>
         </Reveal>
       </div>
@@ -62,18 +62,18 @@ export default async function AboutPage() {
         <div className="mt-10 space-y-6 text-muted-foreground">
           <p>
             Every module — CRM, properties, leasing, sales, maintenance,
-            accounting, HR — shares the same underlying data, so a unit's
-            status, a tenant's balance, or an agent's commission is always
-            consistent, no matter which screen you're looking at it from.
-            When a unit is ready to advertise, publishing it to the public
+            accounting, HR — shares the same underlying data, so a unit&apos;s
+            status, a tenant&apos;s balance, or an agent&apos;s commission is
+            always consistent, no matter which screen you&apos;re looking at it
+            from. When a unit is ready to advertise, publishing it to the public
             site is a single toggle, not a re-entry into another system.
           </p>
           <p>
-            We built it multi-tenant from the ground up: every company's
-            operational data is strictly isolated, roles are fully
-            customizable, and every mutation is audit-logged. Owners,
-            tenants, and vendors get their own portals — scoped to exactly
-            their own records — without ever becoming a staff seat.
+            We built it multi-tenant from the ground up: every company&apos;s
+            operational data is strictly isolated, roles are fully customizable,
+            and every mutation is audit-logged. Owners, tenants, and vendors get
+            their own portals — scoped to exactly their own records — without
+            ever becoming a staff seat.
           </p>
         </div>
       </Reveal>
@@ -81,7 +81,10 @@ export default async function AboutPage() {
       <Reveal delay={180}>
         <div className="mt-16 grid grid-cols-2 gap-8 rounded-2xl border bg-card px-4 py-10 sm:px-6 lg:grid-cols-4">
           {stats.map((stat) => (
-            <div key={stat.label} className="flex flex-col items-center text-center">
+            <div
+              key={stat.label}
+              className="flex flex-col items-center text-center"
+            >
               <div className="flex size-14 items-center justify-center rounded-full border-2 border-primary/20 bg-primary/10">
                 <stat.icon className="size-6 text-primary" />
               </div>

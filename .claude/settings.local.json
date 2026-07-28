@@ -124,7 +124,12 @@
       "Bash(node -e ' *)",
       "Bash(rm -f /tmp/home.html)",
       "Bash(curl -s http://localhost:4800/ -o C:/Users/talha/AppData/Local/Temp/claude/d--Data-portfolio-projects-16-realestate-erp/9a9b5fb0-cd55-4c89-a586-7a6905d152b0/scratchpad/home.html)",
-      "Bash(taskkill //PID 16460 //F)"
+      "Bash(taskkill //PID 16460 //F)",
+      "Bash(node scripts/tmp-whychoose-test.mjs)",
+      "Bash(taskkill //PID 20656 //F)",
+      "Bash(curl -s http://localhost:4800/ -o C:/Users/talha/AppData/Local/Temp/claude/d--Data-portfolio-projects-16-realestate-erp/9a9b5fb0-cd55-4c89-a586-7a6905d152b0/scratchpad/home2.html)",
+      "Bash(curl -s http://localhost:4800/ -o C:/Users/talha/AppData/Local/Temp/claude/d--Data-portfolio-projects-16-realestate-erp/9a9b5fb0-cd55-4c89-a586-7a6905d152b0/scratchpad/home3.html)",
+      "Bash(taskkill //PID 12528 //F)"
     ],
     "additionalDirectories": [
       "d:\\Data\\portfolio-projects\\16-realestate-erp\\src\\app\\(marketing)\\pproperties",

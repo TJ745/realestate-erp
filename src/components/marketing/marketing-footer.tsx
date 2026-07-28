@@ -3,7 +3,6 @@ import Link from "next/link";
 
 import { MARKETING_CONTACT } from "@/lib/marketing-contact";
 import { getListingCities } from "@/modules/public-site/queries";
-import { SAMPLE_LOCATIONS } from "@/modules/public-site/sample-data";
 
 const QUICK_LINKS = [
   { href: "/", label: "Home" },
@@ -53,11 +52,7 @@ const SOCIAL_LINKS = [
 ];
 
 export async function MarketingFooter() {
-  const realCities = await getListingCities();
-  const cities =
-    realCities.length > 0
-      ? realCities.slice(0, 5)
-      : SAMPLE_LOCATIONS.slice(0, 5).map((l) => l.city);
+  const cities = (await getListingCities()).slice(0, 5);
 
   return (
     <footer className="border-t border-border/60">
@@ -108,18 +103,24 @@ export async function MarketingFooter() {
 
         <div>
           <h3 className="text-sm font-semibold">Near place</h3>
-          <ul className="mt-3 space-y-2">
-            {cities.map((city) => (
-              <li key={city}>
-                <Link
-                  href={`/pproperties?city=${encodeURIComponent(city)}`}
-                  className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  {city}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          {cities.length > 0 ? (
+            <ul className="mt-3 space-y-2">
+              {cities.map((city) => (
+                <li key={city}>
+                  <Link
+                    href={`/pproperties?city=${encodeURIComponent(city)}`}
+                    className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    {city}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-3 text-sm text-muted-foreground">
+              Not available, please add a property to show it here.
+            </p>
+          )}
         </div>
 
         <div>

@@ -1,17 +1,16 @@
+import { Home } from "lucide-react";
 import Link from "next/link";
 
+import { EmptyState } from "@/components/ui/empty-state";
 import { Reveal } from "@/components/marketing/reveal";
 import { PropertyCarousel } from "@/modules/public-site/components/property-carousel";
-import { SAMPLE_PROPERTIES } from "@/modules/public-site/sample-data";
 import type { PublicPropertyCard } from "@/modules/public-site/types";
 
 export function FeaturedPropertiesSection({
-  properties: real,
+  properties,
 }: {
   properties: PublicPropertyCard[];
 }) {
-  const properties = real.length > 0 ? real : SAMPLE_PROPERTIES;
-
   return (
     <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
       <Reveal>
@@ -24,7 +23,15 @@ export function FeaturedPropertiesSection({
       </Reveal>
       <Reveal delay={80}>
         <div className="mt-10">
-          <PropertyCarousel properties={properties} />
+          {properties.length > 0 ? (
+            <PropertyCarousel properties={properties} />
+          ) : (
+            <EmptyState
+              icon={Home}
+              title="Not available"
+              description="Please add a property and publish it to show it here."
+            />
+          )}
         </div>
       </Reveal>
       <Reveal delay={120}>
