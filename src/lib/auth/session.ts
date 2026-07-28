@@ -159,6 +159,13 @@ export async function requirePermission(
   return ctx;
 }
 
+/** Requires the platform-operator flag; unrelated to any company membership. */
+export async function requireSuperAdmin(): Promise<SessionContext> {
+  const ctx = await requireSession();
+  if (!ctx.user.isSuperAdmin) redirect("/dashboard");
+  return ctx;
+}
+
 // ---------------------------------------------------------------
 // Action guards — throw. Use inside Server Actions / route handlers.
 // ---------------------------------------------------------------
@@ -185,6 +192,14 @@ export async function assertPermission(
   const ctx = await assertCompany();
   if (!hasPermission(ctx, permission)) {
     throw new AuthorizationError(`Missing permission: ${permission}`);
+  }
+  return ctx;
+}
+
+export async function assertSuperAdmin(): Promise<SessionContext> {
+  const ctx = await assertSession();
+  if (!ctx.user.isSuperAdmin) {
+    throw new AuthorizationError("Super admin access required.");
   }
   return ctx;
 }

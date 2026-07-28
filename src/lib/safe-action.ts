@@ -5,6 +5,7 @@ import { z } from "zod";
 import {
   assertCompany,
   assertSession,
+  assertSuperAdmin,
   AuthenticationError,
   AuthorizationError,
   hasPermission,
@@ -91,6 +92,34 @@ export function createUserAction<S extends z.ZodType, T>(options: {
   return async (rawInput: z.input<S>): Promise<ActionResult<T>> => {
     try {
       const ctx = await assertSession();
+      const parsed = options.schema.safeParse(rawInput);
+      if (!parsed.success) {
+        const flattened = z.flattenError(parsed.error);
+        return {
+          ok: false,
+          error: "Validation failed. Check the highlighted fields.",
+          fieldErrors: flattened.fieldErrors as Record<string, string[]>,
+        };
+      }
+      const data = await options.handler(parsed.data, ctx);
+      return { ok: true, data };
+    } catch (error) {
+      return toActionError(error);
+    }
+  };
+}
+
+/**
+ * Wrapper for platform-operator-only Server Actions (superadmin console) —
+ * unrelated to any company membership, gated purely on `User.isSuperAdmin`.
+ */
+export function createSuperAdminAction<S extends z.ZodType, T>(options: {
+  schema: S;
+  handler: (input: z.output<S>, ctx: SessionContext) => Promise<T>;
+}) {
+  return async (rawInput: z.input<S>): Promise<ActionResult<T>> => {
+    try {
+      const ctx = await assertSuperAdmin();
       const parsed = options.schema.safeParse(rawInput);
       if (!parsed.success) {
         const flattened = z.flattenError(parsed.error);

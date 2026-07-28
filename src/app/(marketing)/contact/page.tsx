@@ -77,11 +77,12 @@ export default function ContactPage() {
             Want to see it running on your own data first?
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Every company starts on a free 14-day trial with the full
-            platform — no separate demo environment.
+            Every company gets a free 14-day trial with the full platform —
+            no separate demo environment. Requests are reviewed before access
+            is granted.
           </p>
           <Button className="mt-6 rounded-full" size="lg" asChild>
-            <Link href="/sign-up">Start your trial</Link>
+            <Link href="/request-access">Request access</Link>
           </Button>
         </div>
       </Reveal>

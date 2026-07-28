@@ -69,6 +69,36 @@ export async function sendPasswordResetEmail(input: {
   return sendMail({ to: input.to, subject, html, text });
 }
 
+export async function sendAccessApprovedEmail(input: {
+  to: string;
+  name: string;
+  signUpUrl: string;
+}): Promise<boolean> {
+  const subject = "You're approved — set up your Estate ERP account";
+  const text = [
+    `Hi ${input.name},`,
+    ``,
+    `Your request for access to Estate ERP has been approved. Create your account to get started:`,
+    ``,
+    `${input.signUpUrl}`,
+    ``,
+    `Use this email address (${input.to}) when you sign up.`,
+  ].join("\n");
+  const html = `
+    <div style="font-family:system-ui,sans-serif;max-width:480px;margin:0 auto">
+      <h2 style="margin-bottom:8px">You're approved</h2>
+      <p style="color:#555">Hi ${input.name}, your request for access to Estate ERP has been approved.</p>
+      <p style="margin:24px 0">
+        <a href="${input.signUpUrl}"
+           style="background:#111;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none">
+          Create your account
+        </a>
+      </p>
+      <p style="color:#888;font-size:13px">Use this email address (${input.to}) when you sign up.</p>
+    </div>`;
+  return sendMail({ to: input.to, subject, html, text });
+}
+
 export async function sendInvitationEmail(input: {
   to: string;
   companyName: string;

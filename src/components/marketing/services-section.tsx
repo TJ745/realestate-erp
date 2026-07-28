@@ -26,8 +26,8 @@ const SERVICES = [
     icon: Building2,
     title: "List your agency",
     description: "Run your business on Estate ERP and publish listings here.",
-    href: "/sign-up",
-    cta: "Start free trial",
+    href: "/request-access",
+    cta: "Request access",
     image: SAMPLE_SERVICE_IMAGES.list,
   },
 ];

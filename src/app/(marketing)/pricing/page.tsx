@@ -109,7 +109,7 @@ export default function PricingPage() {
                   variant={plan.highlighted ? "default" : "outline"}
                   asChild
                 >
-                  <Link href="/sign-up">Get started</Link>
+                  <Link href="/request-access">Request access</Link>
                 </Button>
               </CardContent>
             </Card>

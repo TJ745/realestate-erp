@@ -6,7 +6,11 @@ import { prisma } from "@/lib/db";
 import { writeAuditLog } from "@/lib/audit";
 import { AuthorizationError } from "@/lib/auth/session";
 import { ROLE_TEMPLATES } from "@/lib/permissions/catalog";
-import { createCompanyAction, createUserAction } from "@/lib/safe-action";
+import {
+  ActionError,
+  createCompanyAction,
+  createUserAction,
+} from "@/lib/safe-action";
 import {
   createCompanySchema,
   updateCompanySchema,
@@ -43,6 +47,22 @@ async function uniqueSlug(name: string): Promise<string> {
 export const createCompany = createUserAction({
   schema: createCompanySchema,
   handler: async (input, ctx) => {
+    // New companies are gatekept by superadmin-approved access requests (see
+    // /request-access + the admin console) — every company on this platform
+    // publishes to one shared public marketplace, so an open self-serve
+    // signup would let anyone immediately publish junk there. Superadmins
+    // themselves are exempt so they can always test onboarding.
+    const approval = ctx.user.isSuperAdmin
+      ? null
+      : await prisma.accessRequest.findFirst({
+          where: { email: ctx.user.email, status: "APPROVED", usedAt: null },
+        });
+    if (!ctx.user.isSuperAdmin && !approval) {
+      throw new ActionError(
+        "Your account doesn't have approved access yet. Request access first.",
+      );
+    }
+
     const slug = await uniqueSlug(input.name);
     const trialEndsAt = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);
 
@@ -98,6 +118,13 @@ export const createCompany = createUserAction({
         where: { id: ctx.user.id },
         data: { activeCompanyId: company.id },
       });
+
+      if (approval) {
+        await tx.accessRequest.update({
+          where: { id: approval.id },
+          data: { usedAt: new Date() },
+        });
+      }
 
       return company;
     });

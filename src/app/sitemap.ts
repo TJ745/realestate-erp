@@ -3,7 +3,15 @@ import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/db";
 import { env } from "@/lib/env";
 
-const STATIC_PATHS = ["/", "/features", "/pricing", "/about", "/contact", "/pproperties"];
+const STATIC_PATHS = [
+  "/",
+  "/features",
+  "/pricing",
+  "/about",
+  "/contact",
+  "/pproperties",
+  "/request-access",
+];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = env.NEXT_PUBLIC_APP_URL;

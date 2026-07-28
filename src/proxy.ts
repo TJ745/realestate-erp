@@ -7,6 +7,7 @@ const PUBLIC_PREFIXES = [
   "/accept-invitation",
   "/forgot-password",
   "/reset-password",
+  "/request-access",
   "/features",
   "/pricing",
   "/about",

@@ -133,7 +133,10 @@
       "Bash(taskkill //PID 21076 //F)",
       "Bash(rm -f scripts/tmp-hero-check.mjs scripts/tmp-hero-check.png)",
       "Bash(taskkill //PID 6520 //F)",
-      "Bash(rm -f scripts/tmp-forgot-password-test.mts)"
+      "Bash(rm -f scripts/tmp-forgot-password-test.mts)",
+      "Bash(curl -sf http://localhost:4800/ -o /dev/null -w \"%{http_code}\\\\n\")",
+      "Bash(taskkill //PID 12256 //F)",
+      "Bash(rm -f scripts/tmp-access-request-test.mts)"
     ],
     "additionalDirectories": [
       "d:\\Data\\portfolio-projects\\16-realestate-erp\\src\\app\\(marketing)\\pproperties",

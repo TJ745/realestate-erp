@@ -87,7 +87,7 @@ export function AboutSection() {
           </Reveal>
           <Reveal delay={240}>
             <Button asChild className="rounded-full px-5">
-              <Link href="/sign-up">
+              <Link href="/request-access">
                 List your agency
                 <ArrowUpRight className="size-4" />
               </Link>

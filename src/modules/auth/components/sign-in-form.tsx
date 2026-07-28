@@ -114,12 +114,12 @@ export function SignInForm() {
               {submitting ? "Signing in…" : "Sign in"}
             </Button>
             <p className="text-center text-sm text-muted-foreground">
-              No account yet?{" "}
+              Need access?{" "}
               <Link
-                href="/sign-up"
+                href="/request-access"
                 className="font-medium text-foreground underline-offset-4 hover:underline"
               >
-                Create one
+                Request it
               </Link>
             </p>
           </FieldGroup>
