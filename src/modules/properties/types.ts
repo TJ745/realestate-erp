@@ -30,8 +30,7 @@ export type BuildingDetailDto = {
   address: string | null;
   city: string | null;
   country: string | null;
-  latitude: number | null;
-  longitude: number | null;
+  mapUrl: string | null;
   yearBuilt: number | null;
   amenities: string[];
   description: string | null;

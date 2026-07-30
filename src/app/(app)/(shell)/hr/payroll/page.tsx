@@ -38,7 +38,7 @@ export default async function PayrollPage({
   const rows = await getPayrollPrep(ctx.membership.companyId, year, month);
   const totals = rows.reduce(
     (acc, row) => ({
-      gross: acc.gross + row.baseSalary + row.allowances,
+      gross: acc.gross + row.basicSalary + row.allowances,
       deductions: acc.deductions + row.deduction,
       net: acc.net + row.net,
     }),
@@ -50,7 +50,7 @@ export default async function PayrollPage({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground">
           Preparation only — gross salary plus allowances, minus approved
-          unpaid-leave days (base/30 per day). Export lands with Reports.
+          unpaid-leave days (basic/30 per day). Export lands with Reports.
         </p>
         <Suspense>
           <PayrollMonthPicker month={monthKey} />
@@ -70,7 +70,7 @@ export default async function PayrollPage({
               <TableRow>
                 <TableHead>Employee</TableHead>
                 <TableHead>Department</TableHead>
-                <TableHead className="text-right">Base</TableHead>
+                <TableHead className="text-right">Basic</TableHead>
                 <TableHead className="text-right">Allowances</TableHead>
                 <TableHead className="text-right">Unpaid days</TableHead>
                 <TableHead className="text-right">Deduction</TableHead>
@@ -88,8 +88,8 @@ export default async function PayrollPage({
                   </TableCell>
                   <TableCell>{row.departmentName ?? "—"}</TableCell>
                   <TableCell className="text-right">
-                    {row.baseSalary > 0
-                      ? formatMoney(row.baseSalary, currency)
+                    {row.basicSalary > 0
+                      ? formatMoney(row.basicSalary, currency)
                       : "—"}
                   </TableCell>
                   <TableCell className="text-right">

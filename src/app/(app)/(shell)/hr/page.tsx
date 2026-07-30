@@ -76,8 +76,14 @@ export default async function EmployeesPage() {
     status: e.status,
     joinDate: e.joinDate.toISOString(),
     endDate: e.endDate?.toISOString() ?? null,
-    baseSalary: e.baseSalary ? Number(e.baseSalary) : null,
-    allowances: e.allowances ? Number(e.allowances) : null,
+    basicSalary: e.basicSalary ? Number(e.basicSalary) : null,
+    housingAllowance: e.housingAllowance ? Number(e.housingAllowance) : null,
+    transportationAllowance: e.transportationAllowance
+      ? Number(e.transportationAllowance)
+      : null,
+    mobileAllowance: e.mobileAllowance ? Number(e.mobileAllowance) : null,
+    foodAllowance: e.foodAllowance ? Number(e.foodAllowance) : null,
+    otherAllowances: e.otherAllowances ? Number(e.otherAllowances) : null,
     nationality: e.nationality,
     emergencyContact: e.emergencyContact,
     notes: e.notes,

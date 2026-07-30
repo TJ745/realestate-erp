@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import { ArrowLeft, Building2, Pencil } from "lucide-react";
 import Link from "next/link";
@@ -96,8 +97,7 @@ export default async function BuildingDetailPage({
     address: building.address,
     city: building.city,
     country: building.country,
-    latitude: building.latitude ? Number(building.latitude) : null,
-    longitude: building.longitude ? Number(building.longitude) : null,
+    mapUrl: building.mapUrl,
     yearBuilt: building.yearBuilt,
     amenities: building.amenities,
     description: building.description,
@@ -175,7 +175,7 @@ export default async function BuildingDetailPage({
   const occupied = units.filter((u) => u.status === "OCCUPIED").length;
   const available = units.filter((u) => u.status === "AVAILABLE").length;
 
-  const infoRows: [string, string | null][] = [
+  const infoRows: [string, ReactNode][] = [
     ["Portfolio", building.portfolio?.name ?? null],
     ["Branch", building.branch?.name ?? null],
     [
@@ -185,10 +185,17 @@ export default async function BuildingDetailPage({
         .join(", ") || null,
     ],
     [
-      "GPS",
-      dto.latitude !== null && dto.longitude !== null
-        ? `${dto.latitude}, ${dto.longitude}`
-        : null,
+      "Map",
+      dto.mapUrl ? (
+        <a
+          href={dto.mapUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline underline-offset-2 hover:text-foreground"
+        >
+          View on Google Maps
+        </a>
+      ) : null,
     ],
     ["Year built", building.yearBuilt?.toString() ?? null],
     [

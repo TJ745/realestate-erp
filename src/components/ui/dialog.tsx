@@ -5,6 +5,7 @@ import { Dialog as DialogPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
+import { wasNestedPopperOpenAtPointerDown } from "@/lib/dismissable-layer-utils"
 import { XIcon } from "lucide-react"
 
 function Dialog({
@@ -51,6 +52,7 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  onInteractOutside,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
@@ -64,6 +66,21 @@ function DialogContent({
           "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
           className
         )}
+        onInteractOutside={(event) => {
+          // A Select/DropdownMenu/Popover open inside this dialog disables
+          // pointer-events on the rest of the page, so a click meant for
+          // something else in the dialog falls through to this dialog's own
+          // overlay. That fallthrough click's dismissal check is deferred by
+          // Radix to the next native "click" event — by which point the
+          // popper (not deferred) has usually already closed itself. See
+          // src/lib/dismissable-layer-utils.ts for why this has to be a
+          // snapshot rather than a live DOM check.
+          if (wasNestedPopperOpenAtPointerDown()) {
+            event.preventDefault()
+            return
+          }
+          onInteractOutside?.(event)
+        }}
         {...props}
       >
         {children}

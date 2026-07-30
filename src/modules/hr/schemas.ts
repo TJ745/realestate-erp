@@ -95,8 +95,12 @@ const employeeFields = {
     .string()
     .optional()
     .transform((v) => (v ? new Date(v) : null)),
-  baseSalary: money("salary"),
-  allowances: money("allowance"),
+  basicSalary: money("basic salary"),
+  housingAllowance: money("housing allowance"),
+  transportationAllowance: money("transportation allowance"),
+  mobileAllowance: money("mobile allowance"),
+  foodAllowance: money("food allowance"),
+  otherAllowances: money("other allowances"),
   nationality: z.string().max(80).transform((v) => v || null),
   emergencyContact: z.string().max(160).transform((v) => v || null),
   notes: z.string().max(1000).transform((v) => v || null),

@@ -163,7 +163,10 @@ export function InvoicesTable({
                   {invoice.isOverdue && " · overdue"}
                 </TableCell>
                 <TableCell className="text-right font-medium">
-                  {formatMoney(invoice.total, currency)}
+                  {formatMoney(invoice.total, currency, {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
                 </TableCell>
                 <TableCell>
                   <Badge
@@ -275,8 +278,12 @@ export function InvoicesTable({
           <DialogHeader>
             <DialogTitle>Mark {paying?.invoiceNumber} paid</DialogTitle>
             <DialogDescription>
-              {paying && formatMoney(paying.total, currency)} — how was it
-              paid?
+              {paying &&
+                formatMoney(paying.total, currency, {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })}{" "}
+              — how was it paid?
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">

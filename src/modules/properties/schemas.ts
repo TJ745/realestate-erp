@@ -44,14 +44,19 @@ const buildingFields = {
   address: z.string().max(255).transform((v) => v || null),
   city: z.string().max(120).transform((v) => v || null),
   country: z.string().max(80).transform((v) => v || null),
-  latitude: decimalString("latitude").refine(
-    (v) => v === null || (v >= -90 && v <= 90),
-    { message: "Latitude must be between -90 and 90" },
-  ),
-  longitude: decimalString("longitude").refine(
-    (v) => v === null || (v >= -180 && v <= 180),
-    { message: "Longitude must be between -180 and 180" },
-  ),
+  mapUrl: z
+    .string()
+    .max(500)
+    .optional()
+    .transform((v) => (v ? v.trim() : null))
+    .refine(
+      (v) =>
+        v === null ||
+        /^https:\/\/(www\.)?(google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(
+          v,
+        ),
+      { message: "Enter a valid Google Maps link" },
+    ),
   yearBuilt: z
     .string()
     .optional()

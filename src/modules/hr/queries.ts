@@ -7,8 +7,8 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
  * Payroll preparation for one month (cash figures, not a payroll run):
- * gross = base salary + allowances; deduction = approved UNPAID leave days
- * overlapping the month, valued at base/30 per day.
+ * gross = basic salary + sum of all allowances; deduction = approved UNPAID
+ * leave days overlapping the month, valued at basic/30 per day.
  */
 export async function getPayrollPrep(
   companyId: string,
@@ -54,21 +54,30 @@ export async function getPayrollPrep(
   }
 
   return employees.map((employee) => {
-    const baseSalary = employee.baseSalary ? Number(employee.baseSalary) : 0;
-    const allowances = employee.allowances ? Number(employee.allowances) : 0;
+    const basicSalary = employee.basicSalary
+      ? Number(employee.basicSalary)
+      : 0;
+    const allowances =
+      (employee.housingAllowance ? Number(employee.housingAllowance) : 0) +
+      (employee.transportationAllowance
+        ? Number(employee.transportationAllowance)
+        : 0) +
+      (employee.mobileAllowance ? Number(employee.mobileAllowance) : 0) +
+      (employee.foodAllowance ? Number(employee.foodAllowance) : 0) +
+      (employee.otherAllowances ? Number(employee.otherAllowances) : 0);
     const unpaidLeaveDays = unpaidDaysByEmployee.get(employee.id) ?? 0;
     const deduction =
-      Math.round((baseSalary / 30) * unpaidLeaveDays * 100) / 100;
+      Math.round((basicSalary / 30) * unpaidLeaveDays * 100) / 100;
     return {
       employeeId: employee.id,
       employeeNumber: employee.employeeNumber,
       name: `${employee.firstName} ${employee.lastName}`,
       departmentName: employee.department?.name ?? null,
-      baseSalary,
+      basicSalary,
       allowances,
       unpaidLeaveDays,
       deduction,
-      net: Math.round((baseSalary + allowances - deduction) * 100) / 100,
+      net: Math.round((basicSalary + allowances - deduction) * 100) / 100,
     };
   });
 }

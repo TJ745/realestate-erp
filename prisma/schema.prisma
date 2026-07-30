@@ -600,8 +600,9 @@ model Building {
   address     String?
   city        String?
   country     String?
-  latitude    Decimal?   @db.Decimal(9, 6)
-  longitude   Decimal?   @db.Decimal(9, 6)
+  // A pasted Google Maps share link (place/short link, or an "Embed a map"
+  // pb= URL) — shown on the public listing site as an embedded/linked map.
+  mapUrl      String?
   yearBuilt   Int?
   amenities   String[]
   description String?
@@ -1211,8 +1212,12 @@ model Employee {
   joinDate         DateTime
   endDate          DateTime?
   // Monthly figures used by payroll preparation.
-  baseSalary       Decimal?       @db.Decimal(14, 2)
-  allowances       Decimal?       @db.Decimal(14, 2)
+  basicSalary             Decimal?       @db.Decimal(14, 2)
+  housingAllowance        Decimal?       @db.Decimal(14, 2)
+  transportationAllowance Decimal?       @db.Decimal(14, 2)
+  mobileAllowance         Decimal?       @db.Decimal(14, 2)
+  foodAllowance           Decimal?       @db.Decimal(14, 2)
+  otherAllowances         Decimal?       @db.Decimal(14, 2)
   nationality      String?
   emergencyContact String?
   notes            String?

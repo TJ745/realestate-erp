@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { toEmbeddableMapUrl } from "@/lib/google-maps";
 import { formatDate, formatMoney } from "@/lib/format";
 import { InquiryForm } from "@/modules/public-site/components/inquiry-form";
 import { PropertyGallery } from "@/modules/public-site/components/property-gallery";
@@ -68,6 +69,7 @@ export default async function PropertyDetailPage({
   if (!property) notFound();
 
   const related = await getRelatedProperties(property);
+  const embedUrl = property.mapUrl ? toEmbeddableMapUrl(property.mapUrl) : null;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -200,17 +202,28 @@ export default async function PropertyDetailPage({
             </dl>
           </div>
 
-          {property.latitude !== null && property.longitude !== null && (
+          {property.mapUrl && (
             <div>
               <h2 className="text-lg font-semibold">Location</h2>
-              <div className="mt-3 aspect-video w-full overflow-hidden rounded-xl border">
-                <iframe
-                  title="Property location"
-                  className="size-full"
-                  loading="lazy"
-                  src={`https://maps.google.com/maps?q=${property.latitude},${property.longitude}&z=15&output=embed`}
-                />
-              </div>
+              {embedUrl ? (
+                <div className="mt-3 aspect-video w-full overflow-hidden rounded-xl border">
+                  <iframe
+                    title="Property location"
+                    className="size-full"
+                    loading="lazy"
+                    src={embedUrl}
+                  />
+                </div>
+              ) : (
+                <a
+                  href={property.mapUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 inline-flex items-center gap-1.5 text-sm text-primary underline underline-offset-2"
+                >
+                  View on Google Maps ↗
+                </a>
+              )}
             </div>
           )}
         </div>

@@ -75,8 +75,7 @@ export function BuildingDialog({
       address: building?.address ?? "",
       city: building?.city ?? "",
       country: building?.country ?? "",
-      latitude: building?.latitude?.toString() ?? "",
-      longitude: building?.longitude?.toString() ?? "",
+      mapUrl: building?.mapUrl ?? "",
       yearBuilt: building?.yearBuilt?.toString() ?? "",
       amenities: building?.amenities.join(", ") ?? "",
       description: building?.description ?? "",
@@ -200,11 +199,30 @@ export function BuildingDialog({
               {textField("city", "City", "Dubai")}
               {textField("country", "Country", "AE")}
               {textField("yearBuilt", "Year built", "2018")}
-              {textField("latitude", "Latitude", "25.0805")}
-              {textField("longitude", "Longitude", "55.1403")}
               {selectField("ownerId", "Owner (contact)", owners, "No owner")}
               {selectField("agentId", "Managing agent", agents, "No agent")}
             </div>
+            <Controller
+              control={form.control}
+              name="mapUrl"
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor="b-mapUrl">Google Maps link</FieldLabel>
+                  <Input
+                    {...field}
+                    value={field.value ?? ""}
+                    id="b-mapUrl"
+                    placeholder="https://maps.app.goo.gl/…"
+                    aria-invalid={fieldState.invalid}
+                  />
+                  <FieldDescription>
+                    Paste a link from Google Maps&apos; Share button. Shown as
+                    a map on the public listing once a unit here is published.
+                  </FieldDescription>
+                  <FieldError errors={[fieldState.error]} />
+                </Field>
+              )}
+            />
             <Controller
               control={form.control}
               name="amenities"

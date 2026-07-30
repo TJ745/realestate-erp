@@ -46,6 +46,14 @@ import type {
   InvoiceRow,
 } from "@/modules/accounting/types";
 
+// formatMoney defaults to whole-currency-unit display, which suits the flat
+// rent/sale figures elsewhere in the app — but invoice line items are often
+// fractional (e.g. hourly billing), so amounts here need real cents.
+const MONEY_PRECISE: Intl.NumberFormatOptions = {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+};
+
 export function InvoiceDialog({
   invoice,
   contacts,
@@ -302,12 +310,12 @@ export function InvoiceDialog({
               />
               <div className="space-y-1 text-right text-sm">
                 <p className="text-muted-foreground">
-                  Subtotal: {formatMoney(subtotal, currency)}
+                  Subtotal: {formatMoney(subtotal, currency, MONEY_PRECISE)}
                   {taxAmount > 0 &&
-                    ` · Tax: ${formatMoney(taxAmount, currency)}`}
+                    ` · Tax: ${formatMoney(taxAmount, currency, MONEY_PRECISE)}`}
                 </p>
                 <p className="text-lg font-semibold">
-                  Total: {formatMoney(total, currency)}
+                  Total: {formatMoney(total, currency, MONEY_PRECISE)}
                 </p>
               </div>
             </div>

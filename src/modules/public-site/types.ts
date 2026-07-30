@@ -26,8 +26,7 @@ export type PublicPropertyDetail = PublicPropertyCard & {
   amenities: string[];
   description: string | null;
   country: string | null;
-  latitude: number | null;
-  longitude: number | null;
+  mapUrl: string | null;
   yearBuilt: number | null;
   companyName: string;
   agentName: string | null;

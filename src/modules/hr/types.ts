@@ -28,8 +28,12 @@ export type EmployeeRow = {
   status: EmployeeStatusValue;
   joinDate: string;
   endDate: string | null;
-  baseSalary: number | null;
-  allowances: number | null;
+  basicSalary: number | null;
+  housingAllowance: number | null;
+  transportationAllowance: number | null;
+  mobileAllowance: number | null;
+  foodAllowance: number | null;
+  otherAllowances: number | null;
   nationality: string | null;
   emergencyContact: string | null;
   notes: string | null;
@@ -61,7 +65,7 @@ export type PayrollRow = {
   employeeNumber: string;
   name: string;
   departmentName: string | null;
-  baseSalary: number;
+  basicSalary: number;
   allowances: number;
   unpaidLeaveDays: number;
   deduction: number;

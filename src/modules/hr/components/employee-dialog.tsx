@@ -22,6 +22,7 @@ import {
   FieldError,
   FieldGroup,
   FieldLabel,
+  FieldSeparator,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import {
@@ -92,8 +93,13 @@ export function EmployeeDialog({
         employee?.joinDate.slice(0, 10) ??
         new Date().toISOString().slice(0, 10),
       endDate: employee?.endDate?.slice(0, 10) ?? "",
-      baseSalary: employee?.baseSalary?.toString() ?? "",
-      allowances: employee?.allowances?.toString() ?? "",
+      basicSalary: employee?.basicSalary?.toString() ?? "",
+      housingAllowance: employee?.housingAllowance?.toString() ?? "",
+      transportationAllowance:
+        employee?.transportationAllowance?.toString() ?? "",
+      mobileAllowance: employee?.mobileAllowance?.toString() ?? "",
+      foodAllowance: employee?.foodAllowance?.toString() ?? "",
+      otherAllowances: employee?.otherAllowances?.toString() ?? "",
       nationality: employee?.nationality ?? "",
       emergencyContact: employee?.emergencyContact ?? "",
       notes: employee?.notes ?? "",
@@ -257,8 +263,6 @@ export function EmployeeDialog({
               />
               {textField("joinDate", "Join date", undefined, "date")}
               {textField("endDate", "End date", undefined, "date")}
-              {textField("baseSalary", "Base salary (monthly)", "12000", "number")}
-              {textField("allowances", "Allowances (monthly)", "2000", "number")}
               {textField("nationality", "Nationality")}
               {textField("emergencyContact", "Emergency contact", "Name · phone")}
               {branches.length > 1 &&
@@ -269,6 +273,30 @@ export function EmployeeDialog({
                 users,
                 "No login",
                 "Link to a member so their work ties to this record.",
+              )}
+            </div>
+            <FieldSeparator>Compensation (monthly)</FieldSeparator>
+            <div className="grid grid-cols-2 gap-4">
+              {textField("basicSalary", "Basic salary", "12000", "number")}
+              {textField(
+                "housingAllowance",
+                "Housing allowance",
+                "0",
+                "number",
+              )}
+              {textField(
+                "transportationAllowance",
+                "Transportation allowance",
+                "0",
+                "number",
+              )}
+              {textField("mobileAllowance", "Mobile allowance", "0", "number")}
+              {textField("foodAllowance", "Food allowance", "0", "number")}
+              {textField(
+                "otherAllowances",
+                "Other allowances",
+                "0",
+                "number",
               )}
             </div>
             {textField("notes", "Notes")}
